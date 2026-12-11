@@ -1,0 +1,14 @@
+# Configuración de Streamlit. Los secretos van en secrets.toml, que no se commitea.
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[theme]
+primaryColor = "#111111"
+backgroundColor = "#FFFEF8"
+secondaryBackgroundColor = "#F6F1DE"
+textColor = "#1A1A1A"
+font = "sans serif"

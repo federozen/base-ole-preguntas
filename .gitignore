@@ -1,0 +1,14 @@
+# La contraseña de la base y las claves del modelo viven acá. No se suben.
+.streamlit/secrets.toml
+
+.env
+.venv/
+venv/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.streamlit/cache/
