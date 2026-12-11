@@ -3,9 +3,11 @@
 La cadena llega por secretos y entra al pooler de Supabase (puerto 6543,
 modo transacción, usuario ole_lectura.<project-ref>). Ese modo no banca
 prepared statements con nombre: por eso la conexión se abre con
-prepare_threshold=None. No seteamos parámetros de sesión: el pooler en
-modo transacción no los guarda, y el rol ya tiene statement_timeout = 15s
-y default_transaction_read_only = on.
+prepare_threshold=None. El pooler en modo transacción no guarda
+parámetros de sesión, así que el solo lectura va en el BEGIN (con
+``read_only = True``, que es lo que entiende psycopg 3) y el
+statement_timeout se reafirma con SET LOCAL adentro de esa transacción.
+El rol igual trae los dos defaults.
 """
 
 from __future__ import annotations
@@ -26,6 +28,9 @@ ORDER BY table_name, ordinal_position
 """
 
 TOPE_COLUMNAS = 20000
+# El rol ole_lectura ya trae 15s. Lo reafirmamos en la transacción por si
+# el pooler no arrastra el default. SET LOCAL vale dentro de un BEGIN READ ONLY.
+STATEMENT_TIMEOUT = "15s"
 
 
 class ErrorDeConsulta(Exception):
@@ -80,8 +85,12 @@ def ejecutar_en_postgres(
 
     try:
         with conexion:
-            with conexion.transaction(readonly=True):
+            # psycopg 3 no acepta transaction(readonly=...). Este flag arma
+            # el BEGIN READ ONLY de la transacción que empieza abajo.
+            conexion.read_only = True
+            with conexion.transaction():
                 with conexion.cursor() as cursor:
+                    cursor.execute(f"SET LOCAL statement_timeout = '{STATEMENT_TIMEOUT}'")
                     cursor.execute(sql)
                     if cursor.description is None:
                         raise ErrorDeConsulta("La consulta no devolvió una tabla.")

@@ -1,12 +1,15 @@
 """La conexión se abre en solo lectura y sin prepared statements."""
 
+import inspect
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 
 import psycopg
+import pytest
 
 from ole_preguntas.consulta import (
+    STATEMENT_TIMEOUT,
     ejecutar_en_postgres,
     listar_columnas_postgres,
     normalizar_valor,
@@ -33,9 +36,15 @@ class _Cursor:
 
 
 class _Conexion:
+    """Misma firma que psycopg.Connection.transaction: sin kwargs libres.
+
+    Si alguien vuelve a pasar ``readonly=``, esto tira TypeError, igual que
+    la librería. El solo lectura es el atributo ``read_only``.
+    """
+
     def __init__(self):
         self.sqls = []
-        self.readonly = None
+        self.read_only = None
         self.cerrada = False
         self.tope = None
 
@@ -45,8 +54,10 @@ class _Conexion:
     def __exit__(self, *args):
         return False
 
-    def transaction(self, readonly=None, **kwargs):
-        self.readonly = readonly
+    def transaction(self, savepoint_name=None, force_rollback=False):
+        inspect.signature(psycopg.Connection.transaction).bind(
+            self, savepoint_name, force_rollback
+        )
         return self
 
     def cursor(self):
@@ -72,7 +83,8 @@ def test_corre_en_solo_lectura_sin_preparar(monkeypatch):
         10,
         ["clave"],
     )
-    assert conexion.readonly is True
+    assert conexion.read_only is True
+    assert any("statement_timeout" in sql and STATEMENT_TIMEOUT in sql for sql in conexion.sqls)
     assert conexion.cerrada is True
     assert conexion.tope == 10
     assert resultado.columnas == ["club", "n"]
@@ -119,6 +131,21 @@ def test_listar_columnas_lee_information_schema(monkeypatch):
     monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: Conexion())
     filas = listar_columnas_postgres("postgresql://u:p@h:6543/postgres", ["p"])
     assert filas == [("partidos", "columna_nueva", "text")]
+
+
+def test_transaction_real_no_acepta_readonly():
+    """La API instalada (psycopg 3.3) rechaza el kwargs que rompía Streamlit."""
+    with pytest.raises(TypeError):
+        psycopg.Connection.transaction(object(), readonly=True)
+
+    firma = inspect.signature(psycopg.Connection.transaction)
+    assert list(firma.parameters) == ["self", "savepoint_name", "force_rollback"]
+    # prepare_threshold sí es de connect(); connect_timeout se lo queda libpq.
+    inspect.signature(psycopg.connect).bind(
+        "postgresql://ole_lectura.ref:clave@pooler:6543/postgres",
+        prepare_threshold=None,
+        connect_timeout=15,
+    )
 
 
 def test_normalizar_decimal_entero_y_fecha():
