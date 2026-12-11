@@ -1,0 +1,4227 @@
+{
+ "schema": "ole",
+ "tables": [
+  {
+   "name": "partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Partidos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Partidos.csv",
+   "columns": [
+    {
+     "src": "partido_id",
+     "name": "partido_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "hora",
+     "name": "hora",
+     "type": "text"
+    },
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "competicion",
+     "name": "competicion",
+     "type": "text"
+    },
+    {
+     "src": "edicion",
+     "name": "edicion",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "ronda",
+     "name": "ronda",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "definicion",
+     "name": "definicion",
+     "type": "text"
+    },
+    {
+     "src": "penales_local",
+     "name": "penales_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_visitante",
+     "name": "penales_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "estado",
+     "name": "estado",
+     "type": "text"
+    },
+    {
+     "src": "estadio",
+     "name": "estadio",
+     "type": "text"
+    },
+    {
+     "src": "cancha_neutral",
+     "name": "cancha_neutral",
+     "type": "integer"
+    },
+    {
+     "src": "publico",
+     "name": "publico",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "verificado",
+     "name": "verificado",
+     "type": "integer"
+    },
+    {
+     "src": "observaciones",
+     "name": "observaciones",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "fecha",
+    "local",
+    "visitante",
+    "edicion"
+   ]
+  },
+  {
+   "name": "lpf_2022_2026",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "LPF_2022_2026",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/LPF_2022_2026.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "amarillas_local",
+     "name": "amarillas_local",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas_visitante",
+     "name": "amarillas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_local",
+     "name": "rojas_local",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_visitante",
+     "name": "rojas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "penales_local",
+     "name": "penales_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_visitante",
+     "name": "penales_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_dado_local",
+     "name": "var_penal_dado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_dado_visitante",
+     "name": "var_penal_dado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_anulado_local",
+     "name": "var_penal_anulado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_anulado_visitante",
+     "name": "var_penal_anulado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_anulado_local",
+     "name": "var_gol_anulado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_anulado_visitante",
+     "name": "var_gol_anulado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_convalidado_local",
+     "name": "var_gol_convalidado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_convalidado_visitante",
+     "name": "var_gol_convalidado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_local",
+     "name": "var_roja_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_visitante",
+     "name": "var_roja_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_levantada_local",
+     "name": "var_roja_levantada_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_levantada_visitante",
+     "name": "var_roja_levantada_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "goles_local_sin_var",
+     "name": "goles_local_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante_sin_var",
+     "name": "goles_visitante_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "faltas_local",
+     "name": "faltas_local",
+     "type": "integer"
+    },
+    {
+     "src": "faltas_visitante",
+     "name": "faltas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "estadio",
+     "name": "estadio",
+     "type": "text"
+    },
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "pts_local",
+     "name": "pts_local",
+     "type": "integer"
+    },
+    {
+     "src": "pts_visitante",
+     "name": "pts_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "pts_local_sin_var",
+     "name": "pts_local_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "pts_visitante_sin_var",
+     "name": "pts_visitante_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "en_ranking",
+     "name": "en_ranking",
+     "type": "integer"
+    }
+   ],
+   "indexes": [
+    "fecha",
+    "local",
+    "visitante",
+    "arbitro"
+   ]
+  },
+  {
+   "name": "arbitros_partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Arbitros_partidos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Arbitros_partidos.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "competencia",
+     "name": "competencia",
+     "type": "text"
+    },
+    {
+     "src": "categoria",
+     "name": "categoria",
+     "type": "text"
+    },
+    {
+     "src": "instancia",
+     "name": "instancia",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "def_penales",
+     "name": "def_penales",
+     "type": "text"
+    },
+    {
+     "src": "prorroga",
+     "name": "prorroga",
+     "type": "text"
+    },
+    {
+     "src": "ganador_penales",
+     "name": "ganador_penales",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "amarillas",
+     "name": "amarillas",
+     "type": "integer"
+    },
+    {
+     "src": "dobles_amarillas",
+     "name": "dobles_amarillas",
+     "type": "integer"
+    },
+    {
+     "src": "rojas",
+     "name": "rojas",
+     "type": "integer"
+    },
+    {
+     "src": "penales",
+     "name": "penales",
+     "type": "integer"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "arbitro_dudoso",
+     "name": "arbitro_dudoso",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    },
+    {
+     "src": "tm_id",
+     "name": "tm_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha_num",
+     "name": "fecha_num",
+     "type": "integer"
+    },
+    {
+     "src": "res_local",
+     "name": "res_local",
+     "type": "text"
+    },
+    {
+     "src": "nivel",
+     "name": "nivel",
+     "type": "integer"
+    },
+    {
+     "src": "clave_local",
+     "name": "clave_local",
+     "type": "text"
+    },
+    {
+     "src": "clave_visitante",
+     "name": "clave_visitante",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "fecha",
+    "arbitro"
+   ]
+  },
+  {
+   "name": "arbitros",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Arbitros",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Arbitros.csv",
+   "columns": [
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "partidos",
+     "name": "partidos",
+     "type": "integer"
+    },
+    {
+     "src": "primer_partido",
+     "name": "primer_partido",
+     "type": "date"
+    },
+    {
+     "src": "ultimo_partido",
+     "name": "ultimo_partido",
+     "type": "date"
+    },
+    {
+     "src": "primera",
+     "name": "primera",
+     "type": "integer"
+    },
+    {
+     "src": "ascenso",
+     "name": "ascenso",
+     "type": "integer"
+    },
+    {
+     "src": "copa_argentina",
+     "name": "copa_argentina",
+     "type": "integer"
+    },
+    {
+     "src": "debut_primera_en_base",
+     "name": "debut_primera_en_base",
+     "type": "date"
+    },
+    {
+     "src": "nombre_en_LPF_2022_2026",
+     "name": "nombre_en_lpf_2022_2026",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "equipos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Equipos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Equipos.csv",
+   "columns": [
+    {
+     "src": "equipo_id",
+     "name": "equipo_id",
+     "type": "bigint"
+    },
+    {
+     "src": "nombre",
+     "name": "nombre",
+     "type": "text"
+    },
+    {
+     "src": "nombre_corto",
+     "name": "nombre_corto",
+     "type": "text"
+    },
+    {
+     "src": "ciudad",
+     "name": "ciudad",
+     "type": "text"
+    },
+    {
+     "src": "provincia",
+     "name": "provincia",
+     "type": "text"
+    },
+    {
+     "src": "pais",
+     "name": "pais",
+     "type": "text"
+    },
+    {
+     "src": "alias (otras grafías)",
+     "name": "alias_otras_grafias",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "ediciones",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Ediciones",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Ediciones.csv",
+   "columns": [
+    {
+     "src": "edicion_id",
+     "name": "edicion_id",
+     "type": "bigint"
+    },
+    {
+     "src": "edicion",
+     "name": "edicion",
+     "type": "text"
+    },
+    {
+     "src": "competicion",
+     "name": "competicion",
+     "type": "text"
+    },
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "partidos_en_base",
+     "name": "partidos_en_base",
+     "type": "integer"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "clubes_lpf",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Clubes_LPF",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Clubes_LPF.csv",
+   "columns": [
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "nombre_corto",
+     "name": "nombre_corto",
+     "type": "text"
+    },
+    {
+     "src": "jugo_2026",
+     "name": "jugo_2026",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "pases",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Pases",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Pases.csv",
+   "columns": [
+    {
+     "src": "ventana",
+     "name": "ventana",
+     "type": "text"
+    },
+    {
+     "src": "año",
+     "name": "ano",
+     "type": "integer"
+    },
+    {
+     "src": "mes_ventana",
+     "name": "mes_ventana",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "posicion",
+     "name": "posicion",
+     "type": "text"
+    },
+    {
+     "src": "club_origen",
+     "name": "club_origen",
+     "type": "text"
+    },
+    {
+     "src": "pais_origen",
+     "name": "pais_origen",
+     "type": "text"
+    },
+    {
+     "src": "nivel_origen",
+     "name": "nivel_origen",
+     "type": "text"
+    },
+    {
+     "src": "club_destino",
+     "name": "club_destino",
+     "type": "text"
+    },
+    {
+     "src": "pais_destino",
+     "name": "pais_destino",
+     "type": "text"
+    },
+    {
+     "src": "nivel_destino",
+     "name": "nivel_destino",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "monto_publicado",
+     "name": "monto_publicado",
+     "type": "text"
+    },
+    {
+     "src": "monto_eur",
+     "name": "monto_eur",
+     "type": "numeric"
+    }
+   ],
+   "indexes": [
+    "jugador"
+   ]
+  },
+  {
+   "name": "tribunal",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Tribunal",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Tribunal.csv",
+   "columns": [
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "boletin",
+     "name": "boletin",
+     "type": "integer"
+    },
+    {
+     "src": "sesion",
+     "name": "sesion",
+     "type": "date"
+    },
+    {
+     "src": "origen",
+     "name": "origen",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "fecha_partido",
+     "name": "fecha_partido",
+     "type": "text"
+    },
+    {
+     "src": "expediente",
+     "name": "expediente",
+     "type": "integer"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "cargo",
+     "name": "cargo",
+     "type": "text"
+    },
+    {
+     "src": "nombre",
+     "name": "nombre",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "club_canonico",
+     "name": "club_canonico",
+     "type": "text"
+    },
+    {
+     "src": "partidos",
+     "name": "partidos",
+     "type": "integer"
+    },
+    {
+     "src": "opcion_multa",
+     "name": "opcion_multa",
+     "type": "integer"
+    },
+    {
+     "src": "multa",
+     "name": "multa",
+     "type": "numeric"
+    },
+    {
+     "src": "articulo",
+     "name": "articulo",
+     "type": "text"
+    },
+    {
+     "src": "revisar",
+     "name": "revisar",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club_canonico",
+    "boletin"
+   ]
+  },
+  {
+   "name": "tribunal_boletines",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Tribunal_boletines",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Tribunal_boletines.csv",
+   "columns": [
+    {
+     "src": "Boletín",
+     "name": "boletin",
+     "type": "integer"
+    },
+    {
+     "src": "Sesión",
+     "name": "sesion",
+     "type": "date"
+    },
+    {
+     "src": "Miembros presentes",
+     "name": "miembros_presentes",
+     "type": "text"
+    },
+    {
+     "src": "Link",
+     "name": "link",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "sin_var_2026",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Sin_VAR_2026",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Sin_VAR_2026.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "resultado_real",
+     "name": "resultado_real",
+     "type": "text"
+    },
+    {
+     "src": "resultado_sin_var",
+     "name": "resultado_sin_var",
+     "type": "text"
+    },
+    {
+     "src": "decision",
+     "name": "decision",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "equipo_de_la_jugada",
+     "name": "equipo_de_la_jugada",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "integer"
+    },
+    {
+     "src": "adicion",
+     "name": "adicion",
+     "type": "integer"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "var",
+     "name": "var",
+     "type": "text"
+    },
+    {
+     "src": "goles_despues",
+     "name": "goles_despues",
+     "type": "integer"
+    },
+    {
+     "src": "penal_supuesto",
+     "name": "penal_supuesto",
+     "type": "text"
+    },
+    {
+     "src": "caso_firme",
+     "name": "caso_firme",
+     "type": "text"
+    },
+    {
+     "src": "pts_local_real",
+     "name": "pts_local_real",
+     "type": "integer"
+    },
+    {
+     "src": "pts_visitante_real",
+     "name": "pts_visitante_real",
+     "type": "integer"
+    },
+    {
+     "src": "pts_local_sin_var",
+     "name": "pts_local_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "pts_visitante_sin_var",
+     "name": "pts_visitante_sin_var",
+     "type": "integer"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "jugadores_2026",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Jugadores_2026",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Jugadores_2026.csv",
+   "columns": [
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "posicion",
+     "name": "posicion",
+     "type": "text"
+    },
+    {
+     "src": "edad",
+     "name": "edad",
+     "type": "integer"
+    },
+    {
+     "src": "fecha_nacimiento",
+     "name": "fecha_nacimiento",
+     "type": "date"
+    },
+    {
+     "src": "nacionalidad",
+     "name": "nacionalidad",
+     "type": "text"
+    },
+    {
+     "src": "pie",
+     "name": "pie",
+     "type": "text"
+    },
+    {
+     "src": "altura_cm",
+     "name": "altura_cm",
+     "type": "integer"
+    },
+    {
+     "src": "PJ",
+     "name": "pj",
+     "type": "integer"
+    },
+    {
+     "src": "titular",
+     "name": "titular",
+     "type": "integer"
+    },
+    {
+     "src": "minutos",
+     "name": "minutos",
+     "type": "integer"
+    },
+    {
+     "src": "goles",
+     "name": "goles",
+     "type": "integer"
+    },
+    {
+     "src": "xG",
+     "name": "xg",
+     "type": "numeric"
+    },
+    {
+     "src": "asistencias",
+     "name": "asistencias",
+     "type": "integer"
+    },
+    {
+     "src": "xA",
+     "name": "xa",
+     "type": "numeric"
+    },
+    {
+     "src": "goles_mas_asist_cada_90",
+     "name": "goles_mas_asist_cada_90",
+     "type": "numeric"
+    },
+    {
+     "src": "tiros",
+     "name": "tiros",
+     "type": "integer"
+    },
+    {
+     "src": "tiros_al_arco",
+     "name": "tiros_al_arco",
+     "type": "integer"
+    },
+    {
+     "src": "pases_clave",
+     "name": "pases_clave",
+     "type": "integer"
+    },
+    {
+     "src": "ocasiones_creadas",
+     "name": "ocasiones_creadas",
+     "type": "integer"
+    },
+    {
+     "src": "regates_exitosos",
+     "name": "regates_exitosos",
+     "type": "integer"
+    },
+    {
+     "src": "quites",
+     "name": "quites",
+     "type": "integer"
+    },
+    {
+     "src": "intercepciones",
+     "name": "intercepciones",
+     "type": "integer"
+    },
+    {
+     "src": "duelos_ganados",
+     "name": "duelos_ganados",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas",
+     "name": "amarillas",
+     "type": "integer"
+    },
+    {
+     "src": "rojas",
+     "name": "rojas",
+     "type": "integer"
+    },
+    {
+     "src": "puntaje",
+     "name": "puntaje",
+     "type": "numeric"
+    },
+    {
+     "src": "goles_que_cambian_partido",
+     "name": "goles_que_cambian_partido",
+     "type": "integer"
+    },
+    {
+     "src": "valor_de_sus_goles",
+     "name": "valor_de_sus_goles",
+     "type": "numeric"
+    },
+    {
+     "src": "atajadas",
+     "name": "atajadas",
+     "type": "integer"
+    },
+    {
+     "src": "goles_evitados",
+     "name": "goles_evitados",
+     "type": "numeric"
+    },
+    {
+     "src": "vallas_invictas",
+     "name": "vallas_invictas",
+     "type": "integer"
+    },
+    {
+     "src": "valor_mercado_eur",
+     "name": "valor_mercado_eur",
+     "type": "numeric"
+    },
+    {
+     "src": "contrato_hasta",
+     "name": "contrato_hasta",
+     "type": "date"
+    },
+    {
+     "src": "sofascore_id",
+     "name": "sofascore_id",
+     "type": "bigint"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "arbitros_conmebol_partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Arbitros_conmebol_partidos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Arbitros_conmebol_partidos.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "edicion",
+     "name": "edicion",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "pais_arbitro",
+     "name": "pais_arbitro",
+     "type": "text"
+    },
+    {
+     "src": "club_argentino",
+     "name": "club_argentino",
+     "type": "text"
+    },
+    {
+     "src": "resultado_club_arg",
+     "name": "resultado_club_arg",
+     "type": "text"
+    },
+    {
+     "src": "polemica",
+     "name": "polemica",
+     "type": "text"
+    },
+    {
+     "src": "amarillas_local",
+     "name": "amarillas_local",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas_visitante",
+     "name": "amarillas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_local",
+     "name": "rojas_local",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_visitante",
+     "name": "rojas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "penales_local",
+     "name": "penales_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_visitante",
+     "name": "penales_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var",
+     "name": "var",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "segunda_fuente_url",
+     "name": "segunda_fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "revision",
+     "name": "revision",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "arbitros_conmebol",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Arbitros_conmebol",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Arbitros_conmebol.csv",
+   "columns": [
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "pais",
+     "name": "pais",
+     "type": "text"
+    },
+    {
+     "src": "partidos_con_argentinos",
+     "name": "partidos_con_argentinos",
+     "type": "integer"
+    },
+    {
+     "src": "primer_partido",
+     "name": "primer_partido",
+     "type": "date"
+    },
+    {
+     "src": "ultimo_partido",
+     "name": "ultimo_partido",
+     "type": "date"
+    },
+    {
+     "src": "activo",
+     "name": "activo",
+     "type": "text"
+    },
+    {
+     "src": "ganó_club_arg",
+     "name": "gano_club_arg",
+     "type": "integer"
+    },
+    {
+     "src": "empató_club_arg",
+     "name": "empato_club_arg",
+     "type": "integer"
+    },
+    {
+     "src": "perdió_club_arg",
+     "name": "perdio_club_arg",
+     "type": "integer"
+    },
+    {
+     "src": "pct_puntos_club_arg",
+     "name": "pct_puntos_club_arg",
+     "type": "text"
+    },
+    {
+     "src": "polemicas",
+     "name": "polemicas",
+     "type": "integer"
+    },
+    {
+     "src": "alerta",
+     "name": "alerta",
+     "type": "text"
+    },
+    {
+     "src": "ultima_polemica",
+     "name": "ultima_polemica",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "polemicas_arbitros",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Polemicas_arbitros",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Polemicas_arbitros.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "pais",
+     "name": "pais",
+     "type": "text"
+    },
+    {
+     "src": "rol",
+     "name": "rol",
+     "type": "text"
+    },
+    {
+     "src": "competencia",
+     "name": "competencia",
+     "type": "text"
+    },
+    {
+     "src": "partido",
+     "name": "partido",
+     "type": "text"
+    },
+    {
+     "src": "club_argentino",
+     "name": "club_argentino",
+     "type": "text"
+    },
+    {
+     "src": "efecto_para_club_arg",
+     "name": "efecto_para_club_arg",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "detalle",
+     "name": "detalle",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "segunda_fuente_url",
+     "name": "segunda_fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    },
+    {
+     "src": "nivel",
+     "name": "nivel",
+     "type": "text"
+    },
+    {
+     "src": "revision",
+     "name": "revision",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "alertas_arbitros",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Alertas_arbitros",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Alertas_arbitros.csv",
+   "columns": [
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "pais",
+     "name": "pais",
+     "type": "text"
+    },
+    {
+     "src": "polemicas",
+     "name": "polemicas",
+     "type": "integer"
+    },
+    {
+     "src": "sanciones_o_reconocimientos",
+     "name": "sanciones_o_reconocimientos",
+     "type": "integer"
+    },
+    {
+     "src": "alerta",
+     "name": "alerta",
+     "type": "text"
+    },
+    {
+     "src": "ultima_polemica",
+     "name": "ultima_polemica",
+     "type": "text"
+    },
+    {
+     "src": "partidos_con_arg_en_copas",
+     "name": "partidos_con_arg_en_copas",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "nuevos_partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Nuevos_partidos",
+   "only_approved": true,
+   "csv": "base_ole_para_grok_6/Nuevos_partidos.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "hora",
+     "name": "hora",
+     "type": "text"
+    },
+    {
+     "src": "edicion",
+     "name": "edicion",
+     "type": "text"
+    },
+    {
+     "src": "fase_ronda",
+     "name": "fase_ronda",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "definicion",
+     "name": "definicion",
+     "type": "text"
+    },
+    {
+     "src": "penales_def_local",
+     "name": "penales_def_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_def_visitante",
+     "name": "penales_def_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "estado",
+     "name": "estado",
+     "type": "text"
+    },
+    {
+     "src": "estadio",
+     "name": "estadio",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "var",
+     "name": "var",
+     "type": "text"
+    },
+    {
+     "src": "amarillas_local",
+     "name": "amarillas_local",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas_visitante",
+     "name": "amarillas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_local",
+     "name": "rojas_local",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_visitante",
+     "name": "rojas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "penales_local",
+     "name": "penales_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_visitante",
+     "name": "penales_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_dado_local",
+     "name": "var_penal_dado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_dado_visitante",
+     "name": "var_penal_dado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_anulado_local",
+     "name": "var_penal_anulado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_penal_anulado_visitante",
+     "name": "var_penal_anulado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_anulado_local",
+     "name": "var_gol_anulado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_anulado_visitante",
+     "name": "var_gol_anulado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_convalidado_local",
+     "name": "var_gol_convalidado_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_gol_convalidado_visitante",
+     "name": "var_gol_convalidado_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_local",
+     "name": "var_roja_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_visitante",
+     "name": "var_roja_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_levantada_local",
+     "name": "var_roja_levantada_local",
+     "type": "integer"
+    },
+    {
+     "src": "var_roja_levantada_visitante",
+     "name": "var_roja_levantada_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "goles_local_sin_var",
+     "name": "goles_local_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante_sin_var",
+     "name": "goles_visitante_sin_var",
+     "type": "integer"
+    },
+    {
+     "src": "var_detalle",
+     "name": "var_detalle",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "segunda_fuente_url",
+     "name": "segunda_fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    },
+    {
+     "src": "revision",
+     "name": "revision",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "nuevos_sanciones",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Nuevos_sanciones",
+   "only_approved": true,
+   "csv": "base_ole_para_grok_6/Nuevos_sanciones.csv",
+   "columns": [
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "boletin",
+     "name": "boletin",
+     "type": "text"
+    },
+    {
+     "src": "sesion",
+     "name": "sesion",
+     "type": "date"
+    },
+    {
+     "src": "origen",
+     "name": "origen",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "fecha_partido",
+     "name": "fecha_partido",
+     "type": "text"
+    },
+    {
+     "src": "expediente",
+     "name": "expediente",
+     "type": "integer"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "cargo",
+     "name": "cargo",
+     "type": "text"
+    },
+    {
+     "src": "nombre",
+     "name": "nombre",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "club_canonico",
+     "name": "club_canonico",
+     "type": "text"
+    },
+    {
+     "src": "partidos",
+     "name": "partidos",
+     "type": "integer"
+    },
+    {
+     "src": "opcion_multa",
+     "name": "opcion_multa",
+     "type": "integer"
+    },
+    {
+     "src": "multa",
+     "name": "multa",
+     "type": "numeric"
+    },
+    {
+     "src": "articulo",
+     "name": "articulo",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    },
+    {
+     "src": "revision",
+     "name": "revision",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "lesiones",
+   "spreadsheet": "1XUwAW3OcTJyfaMWoT0-2GDY3JSLTMa6MzjGDvMVv63U",
+   "tab": "Lesiones",
+   "only_approved": false,
+   "csv": "lesiones_lpf/Lesiones.csv",
+   "columns": [
+    {
+     "src": "id",
+     "name": "id",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "liga_club",
+     "name": "liga_club",
+     "type": "text"
+    },
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "integer"
+    },
+    {
+     "src": "tipo_lesion",
+     "name": "tipo_lesion",
+     "type": "text"
+    },
+    {
+     "src": "zona_corporal",
+     "name": "zona_corporal",
+     "type": "text"
+    },
+    {
+     "src": "desde",
+     "name": "desde",
+     "type": "date"
+    },
+    {
+     "src": "hasta",
+     "name": "hasta",
+     "type": "date"
+    },
+    {
+     "src": "dias_baja",
+     "name": "dias_baja",
+     "type": "integer"
+    },
+    {
+     "src": "partidos_perdidos",
+     "name": "partidos_perdidos",
+     "type": "integer"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "link",
+     "name": "link",
+     "type": "text"
+    },
+    {
+     "src": "confianza",
+     "name": "confianza",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    },
+    {
+     "src": "tm_id",
+     "name": "tm_id",
+     "type": "bigint"
+    },
+    {
+     "src": "abierta",
+     "name": "abierta",
+     "type": "text"
+    },
+    {
+     "src": "fecha_nota",
+     "name": "fecha_nota",
+     "type": "date"
+    },
+    {
+     "src": "origen_club",
+     "name": "origen_club",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club",
+    "tm_id",
+    "jugador"
+   ]
+  },
+  {
+   "name": "lesiones_jugadores",
+   "spreadsheet": "1XUwAW3OcTJyfaMWoT0-2GDY3JSLTMa6MzjGDvMVv63U",
+   "tab": "Jugadores",
+   "only_approved": false,
+   "csv": "lesiones_lpf/Jugadores.csv",
+   "columns": [
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "tm_id",
+     "name": "tm_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha_nacimiento",
+     "name": "fecha_nacimiento",
+     "type": "date"
+    },
+    {
+     "src": "posicion",
+     "name": "posicion",
+     "type": "text"
+    },
+    {
+     "src": "club_actual",
+     "name": "club_actual",
+     "type": "text"
+    },
+    {
+     "src": "lesiones_2022_2026",
+     "name": "lesiones_2022_2026",
+     "type": "integer"
+    },
+    {
+     "src": "dias_baja_2022_2026",
+     "name": "dias_baja_2022_2026",
+     "type": "integer"
+    },
+    {
+     "src": "lesiones_en_club_lpf",
+     "name": "lesiones_en_club_lpf",
+     "type": "integer"
+    },
+    {
+     "src": "planteles_lpf_2022_2026",
+     "name": "planteles_lpf_2022_2026",
+     "type": "text"
+    },
+    {
+     "src": "link_tm",
+     "name": "link_tm",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "tm_id"
+   ]
+  },
+  {
+   "name": "declaraciones",
+   "spreadsheet": "167RJLreRIT9v_gJdJ8Iye940bYd0Gu1r-iLZEJamx9Q",
+   "tab": "Declaraciones",
+   "only_approved": false,
+   "csv": "archivo_declaraciones/Declaraciones.csv",
+   "columns": [
+    {
+     "src": "ID",
+     "name": "id",
+     "type": "text"
+    },
+    {
+     "src": "Fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "ID persona",
+     "name": "id_persona",
+     "type": "text"
+    },
+    {
+     "src": "Persona",
+     "name": "persona",
+     "type": "text"
+    },
+    {
+     "src": "Club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "Contexto",
+     "name": "contexto",
+     "type": "text"
+    },
+    {
+     "src": "Partido / motivo",
+     "name": "partido_motivo",
+     "type": "text"
+    },
+    {
+     "src": "Instancia",
+     "name": "instancia",
+     "type": "text"
+    },
+    {
+     "src": "Frase textual",
+     "name": "frase_textual",
+     "type": "text"
+    },
+    {
+     "src": "Tema",
+     "name": "tema",
+     "type": "text"
+    },
+    {
+     "src": "Tono",
+     "name": "tono",
+     "type": "text"
+    },
+    {
+     "src": "Apunta a",
+     "name": "apunta_a",
+     "type": "text"
+    },
+    {
+     "src": "Tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "Estado chequeo",
+     "name": "estado_chequeo",
+     "type": "text"
+    },
+    {
+     "src": "Nota de chequeo / seguimiento",
+     "name": "nota_de_chequeo_seguimiento",
+     "type": "text"
+    },
+    {
+     "src": "Medio",
+     "name": "medio",
+     "type": "text"
+    },
+    {
+     "src": "Tipo de fuente",
+     "name": "tipo_de_fuente",
+     "type": "text"
+    },
+    {
+     "src": "Link",
+     "name": "link",
+     "type": "text"
+    },
+    {
+     "src": "Cargado el",
+     "name": "cargado_el",
+     "type": "date"
+    },
+    {
+     "src": "Club al declarar",
+     "name": "club_al_declarar",
+     "type": "text"
+    },
+    {
+     "src": "clave_partido",
+     "name": "clave_partido",
+     "type": "text"
+    },
+    {
+     "src": "fecha_partido",
+     "name": "fecha_partido",
+     "type": "date"
+    },
+    {
+     "src": "relacion_partido",
+     "name": "relacion_partido",
+     "type": "text"
+    },
+    {
+     "src": "partido_id",
+     "name": "partido_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha_salida_dt",
+     "name": "fecha_salida_dt",
+     "type": "date"
+    },
+    {
+     "src": "dias_hasta_salida",
+     "name": "dias_hasta_salida",
+     "type": "integer"
+    },
+    {
+     "src": "cambio_id",
+     "name": "cambio_id",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "id_persona"
+   ]
+  },
+  {
+   "name": "personas",
+   "spreadsheet": "167RJLreRIT9v_gJdJ8Iye940bYd0Gu1r-iLZEJamx9Q",
+   "tab": "Personas",
+   "only_approved": false,
+   "csv": "archivo_declaraciones/Personas.csv",
+   "columns": [
+    {
+     "src": "ID persona",
+     "name": "id_persona",
+     "type": "text"
+    },
+    {
+     "src": "Nombre",
+     "name": "nombre",
+     "type": "text"
+    },
+    {
+     "src": "Cargo",
+     "name": "cargo",
+     "type": "text"
+    },
+    {
+     "src": "Club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "Desde",
+     "name": "desde",
+     "type": "date"
+    },
+    {
+     "src": "Declaraciones cargadas",
+     "name": "declaraciones_cargadas",
+     "type": "integer"
+    }
+   ],
+   "indexes": []
+  },
+  {
+   "name": "cambios_dt",
+   "spreadsheet": "167RJLreRIT9v_gJdJ8Iye940bYd0Gu1r-iLZEJamx9Q",
+   "tab": "Cambios_DT",
+   "only_approved": false,
+   "csv": "archivo_declaraciones/Cambios_DT.csv",
+   "columns": [
+    {
+     "src": "cambio_id",
+     "name": "cambio_id",
+     "type": "text"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "dt_saliente",
+     "name": "dt_saliente",
+     "type": "text"
+    },
+    {
+     "src": "fecha_salida",
+     "name": "fecha_salida",
+     "type": "date"
+    },
+    {
+     "src": "precision_fecha",
+     "name": "precision_fecha",
+     "type": "text"
+    },
+    {
+     "src": "motivo",
+     "name": "motivo",
+     "type": "text"
+    },
+    {
+     "src": "reemplazo",
+     "name": "reemplazo",
+     "type": "text"
+    },
+    {
+     "src": "ultimo_partido",
+     "name": "ultimo_partido",
+     "type": "text"
+    },
+    {
+     "src": "ultimo_resultado",
+     "name": "ultimo_resultado",
+     "type": "text"
+    },
+    {
+     "src": "pts_ultimos_5",
+     "name": "pts_ultimos_5",
+     "type": "integer"
+    },
+    {
+     "src": "partidos_en_ventana",
+     "name": "partidos_en_ventana",
+     "type": "integer"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "det_partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_partidos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_partidos.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "hora",
+     "name": "hora",
+     "type": "text"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "instancia",
+     "name": "instancia",
+     "type": "text"
+    },
+    {
+     "src": "ronda_sofascore",
+     "name": "ronda_sofascore",
+     "type": "integer"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "definicion",
+     "name": "definicion",
+     "type": "text"
+    },
+    {
+     "src": "tanda_local",
+     "name": "tanda_local",
+     "type": "integer"
+    },
+    {
+     "src": "tanda_visitante",
+     "name": "tanda_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "marcador_sofascore_local",
+     "name": "marcador_sofascore_local",
+     "type": "integer"
+    },
+    {
+     "src": "marcador_sofascore_visitante",
+     "name": "marcador_sofascore_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado_1T",
+     "name": "adicionado_1t",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado_2T",
+     "name": "adicionado_2t",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado_prorroga_1T",
+     "name": "adicionado_prorroga_1t",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado_prorroga_2T",
+     "name": "adicionado_prorroga_2t",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_local",
+     "name": "rojas_local",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_visitante",
+     "name": "rojas_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "penales_errados_local",
+     "name": "penales_errados_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_errados_visitante",
+     "name": "penales_errados_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "n1_sin_decodificar",
+     "name": "n1_sin_decodificar",
+     "type": "integer"
+    },
+    {
+     "src": "n2_sin_decodificar",
+     "name": "n2_sin_decodificar",
+     "type": "integer"
+    },
+    {
+     "src": "en_LPF_2022_2026",
+     "name": "en_lpf_2022_2026",
+     "type": "text"
+    },
+    {
+     "src": "fecha_en_LPF_2022_2026",
+     "name": "fecha_en_lpf_2022_2026",
+     "type": "text"
+    },
+    {
+     "src": "torneo_sofascore",
+     "name": "torneo_sofascore",
+     "type": "text"
+    },
+    {
+     "src": "id_temporada_sofascore",
+     "name": "id_temporada_sofascore",
+     "type": "integer"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id",
+    "fecha"
+   ]
+  },
+  {
+   "name": "det_goles",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_goles",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_goles.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "lado",
+     "name": "lado",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado",
+     "name": "adicionado",
+     "type": "integer"
+    },
+    {
+     "src": "minuto_texto",
+     "name": "minuto_texto",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "autor",
+     "name": "autor",
+     "type": "text"
+    },
+    {
+     "src": "asistente",
+     "name": "asistente",
+     "type": "text"
+    },
+    {
+     "src": "marcador_local",
+     "name": "marcador_local",
+     "type": "integer"
+    },
+    {
+     "src": "marcador_visitante",
+     "name": "marcador_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "situacion",
+     "name": "situacion",
+     "type": "text"
+    },
+    {
+     "src": "parte_cuerpo",
+     "name": "parte_cuerpo",
+     "type": "text"
+    },
+    {
+     "src": "tiro_x",
+     "name": "tiro_x",
+     "type": "numeric"
+    },
+    {
+     "src": "tiro_y",
+     "name": "tiro_y",
+     "type": "numeric"
+    },
+    {
+     "src": "zona_arco",
+     "name": "zona_arco",
+     "type": "text"
+    },
+    {
+     "src": "id_jugador_sofascore",
+     "name": "id_jugador_sofascore",
+     "type": "integer"
+    },
+    {
+     "src": "orden_en_partido",
+     "name": "orden_en_partido",
+     "type": "integer"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id",
+    "fecha",
+    "equipo"
+   ]
+  },
+  {
+   "name": "det_cambios",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_cambios",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_cambios.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "lado",
+     "name": "lado",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "integer"
+    },
+    {
+     "src": "jugador_entra",
+     "name": "jugador_entra",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id",
+    "fecha"
+   ]
+  },
+  {
+   "name": "det_rojas",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_rojas",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_rojas.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "lado",
+     "name": "lado",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado",
+     "name": "adicionado",
+     "type": "integer"
+    },
+    {
+     "src": "minuto_texto",
+     "name": "minuto_texto",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id"
+   ]
+  },
+  {
+   "name": "det_penales_errados",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_penales_errados",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_penales_errados.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "lado",
+     "name": "lado",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "integer"
+    },
+    {
+     "src": "adicionado",
+     "name": "adicionado",
+     "type": "integer"
+    },
+    {
+     "src": "minuto_texto",
+     "name": "minuto_texto",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id"
+   ]
+  },
+  {
+   "name": "det_tandas",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_tandas",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_tandas.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "anio",
+     "name": "anio",
+     "type": "integer"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "fase",
+     "name": "fase",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "lado",
+     "name": "lado",
+     "type": "text"
+    },
+    {
+     "src": "orden_tanda",
+     "name": "orden_tanda",
+     "type": "integer"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "pie",
+     "name": "pie",
+     "type": "text"
+    },
+    {
+     "src": "zona_arco",
+     "name": "zona_arco",
+     "type": "text"
+    },
+    {
+     "src": "tiro_x",
+     "name": "tiro_x",
+     "type": "numeric"
+    },
+    {
+     "src": "tiro_y",
+     "name": "tiro_y",
+     "type": "numeric"
+    },
+    {
+     "src": "id_jugador_sofascore",
+     "name": "id_jugador_sofascore",
+     "type": "integer"
+    },
+    {
+     "src": "resultado",
+     "name": "resultado",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id"
+   ]
+  },
+  {
+   "name": "det_discrepancias",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Det_discrepancias",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Det_discrepancias.csv",
+   "columns": [
+    {
+     "src": "event_id",
+     "name": "event_id",
+     "type": "bigint"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "campo",
+     "name": "campo",
+     "type": "text"
+    },
+    {
+     "src": "valor_LPF_2022_2026",
+     "name": "valor_lpf_2022_2026",
+     "type": "text"
+    },
+    {
+     "src": "valor_Sofascore",
+     "name": "valor_sofascore",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    },
+    {
+     "src": "estado",
+     "name": "estado",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "event_id"
+   ]
+  },
+  {
+   "name": "planteles",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Planteles",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Planteles.csv",
+   "columns": [
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "club_oficial",
+     "name": "club_oficial",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "fecha_nacimiento",
+     "name": "fecha_nacimiento",
+     "type": "date"
+    },
+    {
+     "src": "edad_al_1_de_julio",
+     "name": "edad_al_1_de_julio",
+     "type": "integer"
+    },
+    {
+     "src": "nacionalidad",
+     "name": "nacionalidad",
+     "type": "text"
+    },
+    {
+     "src": "segunda_nacionalidad",
+     "name": "segunda_nacionalidad",
+     "type": "text"
+    },
+    {
+     "src": "posicion",
+     "name": "posicion",
+     "type": "text"
+    },
+    {
+     "src": "club_formador",
+     "name": "club_formador",
+     "type": "text"
+    },
+    {
+     "src": "formado_en_el_club",
+     "name": "formado_en_el_club",
+     "type": "text"
+    },
+    {
+     "src": "formador_confianza",
+     "name": "formador_confianza",
+     "type": "text"
+    },
+    {
+     "src": "condicion",
+     "name": "condicion",
+     "type": "text"
+    },
+    {
+     "src": "pj_liga",
+     "name": "pj_liga",
+     "type": "integer"
+    },
+    {
+     "src": "titular_liga",
+     "name": "titular_liga",
+     "type": "integer"
+    },
+    {
+     "src": "minutos_liga",
+     "name": "minutos_liga",
+     "type": "integer"
+    },
+    {
+     "src": "goles_liga",
+     "name": "goles_liga",
+     "type": "integer"
+    },
+    {
+     "src": "pj_total",
+     "name": "pj_total",
+     "type": "integer"
+    },
+    {
+     "src": "minutos_total",
+     "name": "minutos_total",
+     "type": "integer"
+    },
+    {
+     "src": "goles_total",
+     "name": "goles_total",
+     "type": "integer"
+    },
+    {
+     "src": "pj_fifa",
+     "name": "pj_fifa",
+     "type": "integer"
+    },
+    {
+     "src": "minutos_fifa",
+     "name": "minutos_fifa",
+     "type": "integer"
+    },
+    {
+     "src": "goles_fifa",
+     "name": "goles_fifa",
+     "type": "integer"
+    },
+    {
+     "src": "fuente_minutos",
+     "name": "fuente_minutos",
+     "type": "text"
+    },
+    {
+     "src": "llegada",
+     "name": "llegada",
+     "type": "text"
+    },
+    {
+     "src": "salida",
+     "name": "salida",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "observaciones",
+     "name": "observaciones",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club",
+    "jugador"
+   ]
+  },
+  {
+   "name": "planteles_resumen",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Planteles_resumen",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Planteles_resumen.csv",
+   "columns": [
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "club_oficial",
+     "name": "club_oficial",
+     "type": "text"
+    },
+    {
+     "src": "partidos_oficiales",
+     "name": "partidos_oficiales",
+     "type": "integer"
+    },
+    {
+     "src": "jugadores_en_plantel",
+     "name": "jugadores_en_plantel",
+     "type": "integer"
+    },
+    {
+     "src": "jugadores_usados",
+     "name": "jugadores_usados",
+     "type": "integer"
+    },
+    {
+     "src": "edad_promedio_ponderada",
+     "name": "edad_promedio_ponderada",
+     "type": "numeric"
+    },
+    {
+     "src": "pct_minutos_formados_confirmados",
+     "name": "pct_minutos_formados_confirmados",
+     "type": "numeric"
+    },
+    {
+     "src": "pct_minutos_formados_confirmados_e_inferidos",
+     "name": "pct_minutos_formados_confirmados_e_inferidos",
+     "type": "numeric"
+    },
+    {
+     "src": "pct_minutos_extranjeros",
+     "name": "pct_minutos_extranjeros",
+     "type": "numeric"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "planteles_incompletos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Planteles_incompletos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Planteles_incompletos.csv",
+   "columns": [
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "club_oficial",
+     "name": "club_oficial",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "minutos_total",
+     "name": "minutos_total",
+     "type": "integer"
+    },
+    {
+     "src": "falta",
+     "name": "falta",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "equivalencias_clubes",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Equivalencias_clubes",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Equivalencias_clubes.csv",
+   "columns": [
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "nombre_fuente",
+     "name": "nombre_fuente",
+     "type": "text"
+    },
+    {
+     "src": "aparece_como",
+     "name": "aparece_como",
+     "type": "text"
+    },
+    {
+     "src": "filas_club",
+     "name": "filas_club",
+     "type": "integer"
+    },
+    {
+     "src": "filas_formador",
+     "name": "filas_formador",
+     "type": "integer"
+    },
+    {
+     "src": "nombre_base",
+     "name": "nombre_base",
+     "type": "text"
+    },
+    {
+     "src": "estado",
+     "name": "estado",
+     "type": "text"
+    },
+    {
+     "src": "criterio",
+     "name": "criterio",
+     "type": "text"
+    },
+    {
+     "src": "candidatos",
+     "name": "candidatos",
+     "type": "text"
+    },
+    {
+     "src": "evidencia_observaciones",
+     "name": "evidencia_observaciones",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    },
+    {
+     "src": "fuente",
+     "name": "fuente",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "nombre_fuente"
+   ]
+  },
+  {
+   "name": "copaarg_partidos",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "CopaArg_partidos",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/CopaArg_partidos.csv",
+   "columns": [
+    {
+     "src": "partido_id",
+     "name": "partido_id",
+     "type": "text"
+    },
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "text"
+    },
+    {
+     "src": "hora",
+     "name": "hora",
+     "type": "text"
+    },
+    {
+     "src": "edicion",
+     "name": "edicion",
+     "type": "text"
+    },
+    {
+     "src": "ronda",
+     "name": "ronda",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "categoria_local",
+     "name": "categoria_local",
+     "type": "text"
+    },
+    {
+     "src": "categoria_visitante",
+     "name": "categoria_visitante",
+     "type": "text"
+    },
+    {
+     "src": "goles_local",
+     "name": "goles_local",
+     "type": "integer"
+    },
+    {
+     "src": "goles_visitante",
+     "name": "goles_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "definicion",
+     "name": "definicion",
+     "type": "text"
+    },
+    {
+     "src": "penales_local",
+     "name": "penales_local",
+     "type": "integer"
+    },
+    {
+     "src": "penales_visitante",
+     "name": "penales_visitante",
+     "type": "integer"
+    },
+    {
+     "src": "estadio",
+     "name": "estadio",
+     "type": "text"
+    },
+    {
+     "src": "ciudad",
+     "name": "ciudad",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "segunda_fuente_url",
+     "name": "segunda_fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "observaciones",
+     "name": "observaciones",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "partido_id",
+    "fecha",
+    "local",
+    "visitante",
+    "edicion"
+   ]
+  },
+  {
+   "name": "copaarg_goles",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "CopaArg_goles",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/CopaArg_goles.csv",
+   "columns": [
+    {
+     "src": "partido_id",
+     "name": "partido_id",
+     "type": "text"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "partido_id",
+    "equipo"
+   ]
+  },
+  {
+   "name": "campeones_primera",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Campeones_primera",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Campeones_primera.csv",
+   "columns": [
+    {
+     "src": "torneo_id",
+     "name": "torneo_id",
+     "type": "text"
+    },
+    {
+     "src": "temporada",
+     "name": "temporada",
+     "type": "text"
+    },
+    {
+     "src": "torneo",
+     "name": "torneo",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "amateur_o_profesional",
+     "name": "amateur_o_profesional",
+     "type": "text"
+    },
+    {
+     "src": "reconocido_por_afa",
+     "name": "reconocido_por_afa",
+     "type": "text"
+    },
+    {
+     "src": "campeon",
+     "name": "campeon",
+     "type": "text"
+    },
+    {
+     "src": "subcampeon",
+     "name": "subcampeon",
+     "type": "text"
+    },
+    {
+     "src": "cantidad_equipos",
+     "name": "cantidad_equipos",
+     "type": "integer"
+    },
+    {
+     "src": "formato",
+     "name": "formato",
+     "type": "text"
+    },
+    {
+     "src": "puntos_por_victoria",
+     "name": "puntos_por_victoria",
+     "type": "integer"
+    },
+    {
+     "src": "definicion",
+     "name": "definicion",
+     "type": "text"
+    },
+    {
+     "src": "pj",
+     "name": "pj",
+     "type": "integer"
+    },
+    {
+     "src": "pg",
+     "name": "pg",
+     "type": "integer"
+    },
+    {
+     "src": "pe",
+     "name": "pe",
+     "type": "integer"
+    },
+    {
+     "src": "pp",
+     "name": "pp",
+     "type": "integer"
+    },
+    {
+     "src": "gf",
+     "name": "gf",
+     "type": "integer"
+    },
+    {
+     "src": "gc",
+     "name": "gc",
+     "type": "integer"
+    },
+    {
+     "src": "dif_gol",
+     "name": "dif_gol",
+     "type": "integer"
+    },
+    {
+     "src": "puntos",
+     "name": "puntos",
+     "type": "integer"
+    },
+    {
+     "src": "puntos_posibles",
+     "name": "puntos_posibles",
+     "type": "integer"
+    },
+    {
+     "src": "porcentaje_puntos",
+     "name": "porcentaje_puntos",
+     "type": "text"
+    },
+    {
+     "src": "ventaja_sobre_segundo",
+     "name": "ventaja_sobre_segundo",
+     "type": "integer"
+    },
+    {
+     "src": "dt_campeon",
+     "name": "dt_campeon",
+     "type": "text"
+    },
+    {
+     "src": "goleador_del_torneo",
+     "name": "goleador_del_torneo",
+     "type": "text"
+    },
+    {
+     "src": "goles_del_goleador",
+     "name": "goles_del_goleador",
+     "type": "integer"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "segunda_fuente_url",
+     "name": "segunda_fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "observaciones",
+     "name": "observaciones",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "torneo_id",
+    "temporada"
+   ]
+  },
+  {
+   "name": "titulos_por_club",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Titulos_por_club",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Titulos_por_club.csv",
+   "columns": [
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "titulos_totales",
+     "name": "titulos_totales",
+     "type": "integer"
+    },
+    {
+     "src": "titulos_liga_larga",
+     "name": "titulos_liga_larga",
+     "type": "integer"
+    },
+    {
+     "src": "titulos_torneo_corto",
+     "name": "titulos_torneo_corto",
+     "type": "integer"
+    },
+    {
+     "src": "titulos_copa_liga",
+     "name": "titulos_copa_liga",
+     "type": "integer"
+    },
+    {
+     "src": "titulos_copa_nacional",
+     "name": "titulos_copa_nacional",
+     "type": "integer"
+    },
+    {
+     "src": "primer_titulo",
+     "name": "primer_titulo",
+     "type": "text"
+    },
+    {
+     "src": "ultimo_titulo",
+     "name": "ultimo_titulo",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "equivalencias_nombres_oficiales",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Equivalencias_nombres_oficiales",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Equivalencias_nombres_oficiales.csv",
+   "columns": [
+    {
+     "src": "nombre_oficial",
+     "name": "nombre_oficial",
+     "type": "text"
+    },
+    {
+     "src": "nombre_equipos",
+     "name": "nombre_equipos",
+     "type": "text"
+    },
+    {
+     "src": "estado",
+     "name": "estado",
+     "type": "text"
+    },
+    {
+     "src": "fuente_tabla",
+     "name": "fuente_tabla",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "nombre_oficial",
+    "nombre_equipos"
+   ]
+  },
+  {
+   "name": "ciclos_dt",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Ciclos_DT",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Ciclos_DT.csv",
+   "columns": [
+    {
+     "src": "ciclo_id",
+     "name": "ciclo_id",
+     "type": "text"
+    },
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "dt",
+     "name": "dt",
+     "type": "text"
+    },
+    {
+     "src": "nacionalidad_dt",
+     "name": "nacionalidad_dt",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "fecha_llegada",
+     "name": "fecha_llegada",
+     "type": "text"
+    },
+    {
+     "src": "fecha_salida",
+     "name": "fecha_salida",
+     "type": "text"
+    },
+    {
+     "src": "dias_en_el_cargo",
+     "name": "dias_en_el_cargo",
+     "type": "integer"
+    },
+    {
+     "src": "motivo_salida",
+     "name": "motivo_salida",
+     "type": "text"
+    },
+    {
+     "src": "partido_debut",
+     "name": "partido_debut",
+     "type": "text"
+    },
+    {
+     "src": "ultimo_partido",
+     "name": "ultimo_partido",
+     "type": "text"
+    },
+    {
+     "src": "pj",
+     "name": "pj",
+     "type": "integer"
+    },
+    {
+     "src": "pg",
+     "name": "pg",
+     "type": "integer"
+    },
+    {
+     "src": "pe",
+     "name": "pe",
+     "type": "integer"
+    },
+    {
+     "src": "pp",
+     "name": "pp",
+     "type": "integer"
+    },
+    {
+     "src": "gf",
+     "name": "gf",
+     "type": "integer"
+    },
+    {
+     "src": "gc",
+     "name": "gc",
+     "type": "integer"
+    },
+    {
+     "src": "porcentaje_puntos",
+     "name": "porcentaje_puntos",
+     "type": "text"
+    },
+    {
+     "src": "pj_liga",
+     "name": "pj_liga",
+     "type": "integer"
+    },
+    {
+     "src": "pg_liga",
+     "name": "pg_liga",
+     "type": "integer"
+    },
+    {
+     "src": "pe_liga",
+     "name": "pe_liga",
+     "type": "integer"
+    },
+    {
+     "src": "pp_liga",
+     "name": "pp_liga",
+     "type": "integer"
+    },
+    {
+     "src": "titulos_ganados",
+     "name": "titulos_ganados",
+     "type": "text"
+    },
+    {
+     "src": "reemplazado_por",
+     "name": "reemplazado_por",
+     "type": "text"
+    },
+    {
+     "src": "fuente_llegada_url",
+     "name": "fuente_llegada_url",
+     "type": "text"
+    },
+    {
+     "src": "fuente_salida_url",
+     "name": "fuente_salida_url",
+     "type": "text"
+    },
+    {
+     "src": "observaciones",
+     "name": "observaciones",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "ciclo_id",
+    "club",
+    "dt"
+   ]
+  },
+  {
+   "name": "ciclos_dt_resumen",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Ciclos_DT_resumen",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Ciclos_DT_resumen.csv",
+   "columns": [
+    {
+     "src": "club",
+     "name": "club",
+     "type": "text"
+    },
+    {
+     "src": "cantidad_ciclos",
+     "name": "cantidad_ciclos",
+     "type": "integer"
+    },
+    {
+     "src": "cantidad_dt_distintos",
+     "name": "cantidad_dt_distintos",
+     "type": "integer"
+    },
+    {
+     "src": "promedio_dias_por_ciclo",
+     "name": "promedio_dias_por_ciclo",
+     "type": "text"
+    },
+    {
+     "src": "ciclo_mas_largo",
+     "name": "ciclo_mas_largo",
+     "type": "text"
+    },
+    {
+     "src": "ciclo_mas_corto",
+     "name": "ciclo_mas_corto",
+     "type": "text"
+    },
+    {
+     "src": "interinos",
+     "name": "interinos",
+     "type": "integer"
+    }
+   ],
+   "indexes": [
+    "club"
+   ]
+  },
+  {
+   "name": "fallos_arbitros",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Fallos_arbitros",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Fallos_arbitros.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "competencia",
+     "name": "competencia",
+     "type": "text"
+    },
+    {
+     "src": "instancia",
+     "name": "instancia",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "arbitro",
+     "name": "arbitro",
+     "type": "text"
+    },
+    {
+     "src": "fotmob_match_id",
+     "name": "fotmob_match_id",
+     "type": "bigint"
+    },
+    {
+     "src": "minuto",
+     "name": "minuto",
+     "type": "text"
+    },
+    {
+     "src": "tipo",
+     "name": "tipo",
+     "type": "text"
+    },
+    {
+     "src": "equipo",
+     "name": "equipo",
+     "type": "text"
+    },
+    {
+     "src": "jugador",
+     "name": "jugador",
+     "type": "text"
+    },
+    {
+     "src": "equipo_favorecido",
+     "name": "equipo_favorecido",
+     "type": "text"
+    },
+    {
+     "src": "equipo_perjudicado",
+     "name": "equipo_perjudicado",
+     "type": "text"
+    },
+    {
+     "src": "detalle",
+     "name": "detalle",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "fecha",
+    "arbitro",
+    "fotmob_match_id"
+   ]
+  },
+  {
+   "name": "fallos_arbitros_control",
+   "spreadsheet": "17RKRA6eeyNAsySiZpUR3y2EejJrQwS4qmutgH5jVW2A",
+   "tab": "Fallos_arbitros_control",
+   "only_approved": false,
+   "csv": "base_ole_para_grok_6/Fallos_arbitros_control.csv",
+   "columns": [
+    {
+     "src": "fecha",
+     "name": "fecha",
+     "type": "date"
+    },
+    {
+     "src": "competencia",
+     "name": "competencia",
+     "type": "text"
+    },
+    {
+     "src": "instancia",
+     "name": "instancia",
+     "type": "text"
+    },
+    {
+     "src": "local",
+     "name": "local",
+     "type": "text"
+    },
+    {
+     "src": "visitante",
+     "name": "visitante",
+     "type": "text"
+    },
+    {
+     "src": "arbitro_tabla",
+     "name": "arbitro_tabla",
+     "type": "text"
+    },
+    {
+     "src": "encontrado",
+     "name": "encontrado",
+     "type": "text"
+    },
+    {
+     "src": "fotmob_match_id",
+     "name": "fotmob_match_id",
+     "type": "bigint"
+    },
+    {
+     "src": "arbitro_fotmob",
+     "name": "arbitro_fotmob",
+     "type": "text"
+    },
+    {
+     "src": "arbitro_coincide",
+     "name": "arbitro_coincide",
+     "type": "text"
+    },
+    {
+     "src": "con_eventos",
+     "name": "con_eventos",
+     "type": "text"
+    },
+    {
+     "src": "amarillas_tabla",
+     "name": "amarillas_tabla",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas_fotmob",
+     "name": "amarillas_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "amarillas_cuerpo_tecnico_fotmob",
+     "name": "amarillas_cuerpo_tecnico_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "dobles_tabla",
+     "name": "dobles_tabla",
+     "type": "integer"
+    },
+    {
+     "src": "dobles_fotmob",
+     "name": "dobles_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_tabla",
+     "name": "rojas_tabla",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_fotmob",
+     "name": "rojas_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "rojas_cuerpo_tecnico_fotmob",
+     "name": "rojas_cuerpo_tecnico_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "penales_tabla",
+     "name": "penales_tabla",
+     "type": "integer"
+    },
+    {
+     "src": "penales_fotmob",
+     "name": "penales_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "var_fotmob",
+     "name": "var_fotmob",
+     "type": "integer"
+    },
+    {
+     "src": "coincide_amarillas",
+     "name": "coincide_amarillas",
+     "type": "text"
+    },
+    {
+     "src": "coincide_dobles",
+     "name": "coincide_dobles",
+     "type": "text"
+    },
+    {
+     "src": "coincide_rojas",
+     "name": "coincide_rojas",
+     "type": "text"
+    },
+    {
+     "src": "coincide_penales",
+     "name": "coincide_penales",
+     "type": "text"
+    },
+    {
+     "src": "coincide_todo",
+     "name": "coincide_todo",
+     "type": "text"
+    },
+    {
+     "src": "nota",
+     "name": "nota",
+     "type": "text"
+    },
+    {
+     "src": "fuente_url",
+     "name": "fuente_url",
+     "type": "text"
+    },
+    {
+     "src": "cargado",
+     "name": "cargado",
+     "type": "text"
+    }
+   ],
+   "indexes": [
+    "fecha",
+    "arbitro_tabla"
+   ]
+  }
+ ]
+}
