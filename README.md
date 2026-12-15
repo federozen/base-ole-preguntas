@@ -111,9 +111,9 @@ Si la base no alcanza, lo dice y no completa el hueco con memoria del modelo. La
 
 ## Qué mira el modelo
 
-`schema.json` describe las tablas que se cargaron (partidos, goles, tarjetas, árbitros, ciclos de DT, sanciones, Copa Argentina, Conmebol y el resto). En el prompt van también las convenciones que salen de esas columnas: los clubes no están escritos igual en todas las tablas (para agrupar sanciones se usa `club_canonico`; las equivalencias están en `equipos`, `equivalencias_clubes` y `equivalencias_nombres_oficiales`), los torneos y las fases son texto libre, `fecha` es `date` y `hora` es `text`, y la familia `det_*` se une con `lpf_2022_2026` por `event_id`.
+`schema.json` describe las tablas que se cargaron (partidos, goles, tarjetas, árbitros, ciclos de DT, sanciones, Copa Argentina, Conmebol y el resto) y las vistas de lectura `v_partido_equipo`, `v_partido`, `v_goles` y `club_alias`. Para resultados, rachas, historial, local/visitante y «hace cuánto», el modelo usa `v_partido_equipo`. Para goleadores, `v_goles`. Para el nombre del club, `club_alias` con `ole.sin_tildes`, y avisa si aparece un homónimo de otro país (River Plate y River Plate de Montevideo no se mezclan). El resto sigue igual: en tribunal y sanciones se agrupa por `club_canonico`, los torneos y las fases son texto libre, `fecha` es `date` y `hora` es `text`, y la familia `det_*` se une con `lpf_2022_2026` por `event_id` cuando la pregunta es de tarjetas o de VAR.
 
-Al arrancar, la app lee `information_schema.columns` del esquema `ole` y pisa el listado. Una columna nueva se marca como nueva. Una que ya no está, se saca. Si la base no responde, sigue con `schema.json` y lo avisa en la barra.
+Al arrancar, la app lee `information_schema.columns` del esquema `ole` y, para las vistas materializadas (que ese catálogo no lista), `pg_catalog`. Una columna nueva se marca como nueva. Una que ya no está, se saca. Si la base no responde, sigue con `schema.json` y lo avisa en la barra. La app no carga ni reemplaza tablas: eso vive fuera de este repo. Un `DROP TABLE` o un `to_sql(if_exists='replace')` sobre esas tablas ahora falla, porque las vistas dependen de ellas. La carga tiene que truncar e insertar (o dropear y recrear las vistas alrededor) y, si tocó equipos o equivalencias, correr `REFRESH MATERIALIZED VIEW ole.club_alias`.
 
 ## Seguridad de la consulta
 

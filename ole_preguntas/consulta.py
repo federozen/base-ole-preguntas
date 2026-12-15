@@ -19,11 +19,25 @@ from decimal import Decimal
 from ole_preguntas.config import con_ssl, tapar_secretos
 
 # La app la corre aparte del SQL del modelo: el validador no deja leer
-# information_schema, y esta sí, porque es nuestra y está fija.
+# information_schema ni pg_catalog, y esta sí, porque es nuestra y está fija.
+# information_schema.columns no lista las vistas materializadas. club_alias
+# es una: sin el UNION, el catálogo vivo la marcaría como ausente.
 SQL_COLUMNAS = """
 SELECT table_name, column_name, data_type
-FROM information_schema.columns
-WHERE table_schema = 'ole'
+FROM (
+  SELECT table_name, column_name, data_type, ordinal_position
+  FROM information_schema.columns
+  WHERE table_schema = 'ole'
+  UNION ALL
+  SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod), a.attnum
+  FROM pg_catalog.pg_attribute AS a
+  JOIN pg_catalog.pg_class AS c ON c.oid = a.attrelid
+  JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'ole'
+    AND c.relkind = 'm'
+    AND a.attnum > 0
+    AND NOT a.attisdropped
+) AS columnas
 ORDER BY table_name, ordinal_position
 """
 

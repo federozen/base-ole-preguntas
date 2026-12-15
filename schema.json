@@ -4222,6 +4222,94 @@
     "fecha",
     "arbitro_tabla"
    ]
+  },
+  {
+   "name": "club_alias",
+   "columns": [
+    {"src": "alias", "name": "alias", "type": "text"},
+    {"src": "alias_norm", "name": "alias_norm", "type": "text"},
+    {"src": "club_canonico", "name": "club_canonico", "type": "text"},
+    {"src": "pais", "name": "pais", "type": "text"},
+    {"src": "equipo_id", "name": "equipo_id", "type": "bigint"},
+    {"src": "origen", "name": "origen", "type": "text"},
+    {"src": "confianza", "name": "confianza", "type": "text"}
+   ],
+   "indexes": [
+    "alias_norm",
+    "club_canonico"
+   ]
+  },
+  {
+   "name": "v_partido",
+   "columns": [
+    {"src": "fecha", "name": "fecha", "type": "date"},
+    {"src": "competencia", "name": "competencia", "type": "text"},
+    {"src": "torneo", "name": "torneo", "type": "text"},
+    {"src": "fase", "name": "fase", "type": "text"},
+    {"src": "local", "name": "local", "type": "text"},
+    {"src": "visitante", "name": "visitante", "type": "text"},
+    {"src": "goles_local", "name": "goles_local", "type": "integer"},
+    {"src": "goles_visitante", "name": "goles_visitante", "type": "integer"},
+    {"src": "definicion", "name": "definicion", "type": "text"},
+    {"src": "tanda_local", "name": "tanda_local", "type": "integer"},
+    {"src": "tanda_visitante", "name": "tanda_visitante", "type": "integer"},
+    {"src": "penales_local", "name": "penales_local", "type": "integer"},
+    {"src": "penales_visitante", "name": "penales_visitante", "type": "integer"},
+    {"src": "arbitro", "name": "arbitro", "type": "text"},
+    {"src": "pts_local_fuente", "name": "pts_local_fuente", "type": "integer"},
+    {"src": "pts_visitante_fuente", "name": "pts_visitante_fuente", "type": "integer"},
+    {"src": "fuente", "name": "fuente", "type": "text"},
+    {"src": "n_fuentes", "name": "n_fuentes", "type": "bigint"}
+   ],
+   "indexes": []
+  },
+  {
+   "name": "v_partido_equipo",
+   "columns": [
+    {"src": "fecha", "name": "fecha", "type": "date"},
+    {"src": "competencia", "name": "competencia", "type": "text"},
+    {"src": "torneo", "name": "torneo", "type": "text"},
+    {"src": "fase", "name": "fase", "type": "text"},
+    {"src": "equipo", "name": "equipo", "type": "text"},
+    {"src": "rival", "name": "rival", "type": "text"},
+    {"src": "condicion", "name": "condicion", "type": "text"},
+    {"src": "gf", "name": "gf", "type": "integer"},
+    {"src": "gc", "name": "gc", "type": "integer"},
+    {"src": "resultado", "name": "resultado", "type": "text"},
+    {"src": "pts", "name": "pts", "type": "integer"},
+    {"src": "definicion", "name": "definicion", "type": "text"},
+    {"src": "penales_favor", "name": "penales_favor", "type": "integer"},
+    {"src": "penales_contra", "name": "penales_contra", "type": "integer"},
+    {"src": "arbitro", "name": "arbitro", "type": "text"},
+    {"src": "fuente", "name": "fuente", "type": "text"},
+    {"src": "tanda_favor", "name": "tanda_favor", "type": "integer"},
+    {"src": "tanda_contra", "name": "tanda_contra", "type": "integer"},
+    {"src": "n_fuentes", "name": "n_fuentes", "type": "bigint"},
+    {"src": "equipo_pais", "name": "equipo_pais", "type": "text"},
+    {"src": "rival_pais", "name": "rival_pais", "type": "text"}
+   ],
+   "indexes": []
+  },
+  {
+   "name": "v_goles",
+   "columns": [
+    {"src": "fecha", "name": "fecha", "type": "date"},
+    {"src": "competencia", "name": "competencia", "type": "text"},
+    {"src": "torneo", "name": "torneo", "type": "text"},
+    {"src": "autor", "name": "autor", "type": "text"},
+    {"src": "equipo", "name": "equipo", "type": "text"},
+    {"src": "rival", "name": "rival", "type": "text"},
+    {"src": "minuto", "name": "minuto", "type": "integer"},
+    {"src": "adicionado", "name": "adicionado", "type": "integer"},
+    {"src": "minuto_texto", "name": "minuto_texto", "type": "text"},
+    {"src": "tipo", "name": "tipo", "type": "text"},
+    {"src": "asistente", "name": "asistente", "type": "text"},
+    {"src": "local", "name": "local", "type": "text"},
+    {"src": "visitante", "name": "visitante", "type": "text"},
+    {"src": "partido_ref", "name": "partido_ref", "type": "text"},
+    {"src": "fuente", "name": "fuente", "type": "text"}
+   ],
+   "indexes": []
   }
  ]
 }

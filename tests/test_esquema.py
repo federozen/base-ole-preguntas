@@ -6,7 +6,13 @@ from ole_preguntas.esquema import (
     cargar_estatico,
     texto_del_catalogo,
 )
-from ole_preguntas.prompt import prompt_del_sistema
+from ole_preguntas.prompt import (
+    EJEMPLO_HISTORIAL,
+    EJEMPLO_RACHA,
+    EJEMPLO_ULTIMO_TRIUNFO,
+    prompt_del_sistema,
+)
+from ole_preguntas.validador_sql import validar_sql
 
 
 def test_schema_json_tiene_ficha_para_cada_tabla():
@@ -66,5 +72,17 @@ def test_el_prompt_explica_las_convenciones_y_el_catalogo():
         "en_ranking",
         "dobles_amarillas",
         "columna_nueva",
+        "v_partido_equipo",
+        "v_goles",
+        "ole.sin_tildes",
+        "Montevideo",
+        "2628",
     ):
         assert frase in prompt
+    assert "club_alias" in estatico
+    assert "v_partido" in estatico
+    for sql in (EJEMPLO_HISTORIAL, EJEMPLO_RACHA, EJEMPLO_ULTIMO_TRIUNFO):
+        assert sql in prompt
+        revisado = validar_sql(sql, limite=1000)
+        assert "v_partido_equipo" in revisado
+        assert "sin_tildes" in revisado

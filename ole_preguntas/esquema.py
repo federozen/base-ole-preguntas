@@ -2,8 +2,9 @@
 
 ``schema.json`` es la foto con la que se cargó la base. En cada arranque
 (y cada diez minutos) se cruza con ``information_schema.columns`` del
-esquema ``ole``, así una tabla o una columna nueva aparece sola, sin
-tocar este archivo.
+esquema ``ole``. Las vistas materializadas no salen ahí: la consulta de
+columnas también lee ``pg_catalog`` para el relkind ``m`` (``club_alias``).
+Una tabla o una columna nueva aparece sola, sin tocar este archivo.
 """
 
 from __future__ import annotations
@@ -18,14 +19,17 @@ RUTA_ESQUEMA = Path(__file__).resolve().parent.parent / "schema.json"
 # Si aparece una tabla que no está acá, igual se le manda el listado de columnas.
 DESCRIPCIONES: dict[str, str] = {
     "partidos": (
-        "Partidos de varias competencias. Trae competicion, edicion, fase, ronda, "
-        "temporada (texto), marcador, definicion, penales de la tanda, árbitro y estadio. "
-        "No trae el detalle de cada gol ni de cada tarjeta."
+        "Fuente cruda de partidos de varias competencias. Trae competicion, edicion, "
+        "fase, ronda, temporada (texto), marcador, definicion, penales de la tanda, "
+        "árbitro y estadio. No trae el detalle de cada gol ni de cada tarjeta. "
+        "Para resultados, rachas, historial, local/visitante y hace cuánto, usá "
+        "v_partido_equipo: esta tabla se superpone con las otras fuentes."
     ),
     "lpf_2022_2026": (
-        "Solo Liga Profesional 2022-2026. Torneo, fase y anio. Tarjetas, penales, "
-        "columnas de VAR y puntos ya calculados (pts_local, pts_visitante y los "
-        "pts_*_sin_var). Se une con las tablas det_* por event_id."
+        "Solo Liga Profesional 2022-2026, fuente cruda. Torneo, fase y anio. Tarjetas, "
+        "penales, columnas de VAR y puntos ya calculados (pts_local, pts_visitante y los "
+        "pts_*_sin_var). Se une con las tablas det_* por event_id. Para el resultado "
+        "del partido, preferí v_partido_equipo; esta tabla sirve para tarjetas y VAR."
     ),
     "arbitros_partidos": (
         "Partidos con el árbitro y los totales del partido: amarillas, "
@@ -58,7 +62,10 @@ DESCRIPCIONES: dict[str, str] = {
     "arbitros_conmebol": "Resumen por árbitro de Conmebol: partidos con argentinos, resultados y polémicas.",
     "polemicas_arbitros": "Polémicas puntuales de árbitros, con partido, club argentino y fuente.",
     "alertas_arbitros": "Alerta resumida por árbitro (cantidad de polémicas y última fecha).",
-    "nuevos_partidos": "Carga reciente de partidos, con las mismas ideas de marcador y VAR, más revision y cargado (texto).",
+    "nuevos_partidos": (
+        "Carga reciente de partidos, fuente cruda, con marcador, VAR, revision y "
+        "cargado (texto). Para resultados ya deduplicados, usá v_partido_equipo."
+    ),
     "nuevos_sanciones": "Carga reciente de sanciones. Para agrupar, usá club_canonico.",
     "lesiones": "Lesiones: jugador, club, desde, hasta, dias_baja. abierta y cargado son texto.",
     "lesiones_jugadores": "Resumen de lesiones por jugador entre 2022 y 2026.",
@@ -69,10 +76,14 @@ DESCRIPCIONES: dict[str, str] = {
         "puede no ser el día exacto."
     ),
     "det_partidos": (
-        "Partido a partido de la familia event_id: tiempos adicionados, tandas "
-        "y si el partido también está en lpf_2022_2026."
+        "Partido a partido de la familia event_id, fuente cruda: tiempos adicionados, "
+        "tandas y si el partido también está en lpf_2022_2026. Para resultados, "
+        "preferí v_partido_equipo."
     ),
-    "det_goles": "Un gol por fila: autor, asistente, minuto, tipo, equipo y torneo. Se une por event_id.",
+    "det_goles": (
+        "Fuente cruda de un gol por fila: autor, asistente, minuto, tipo, equipo y "
+        "torneo. Se une por event_id. Para goleadores, preferí v_goles."
+    ),
     "det_cambios": "Sustituciones: una fila por jugador que entra. Se une por event_id.",
     "det_rojas": (
         "Una tarjeta roja por fila, con equipo y minuto. No tiene columna de "
@@ -88,8 +99,14 @@ DESCRIPCIONES: dict[str, str] = {
         "Traduce un nombre de una fuente (nombre_fuente, aparece_como) al "
         "nombre_base. Sirve para no perder un club por cómo está escrito."
     ),
-    "copaarg_partidos": "Partidos de la Copa Argentina: edicion, ronda, marcador, árbitro y estadio.",
-    "copaarg_goles": "Goles de la Copa Argentina. Se unen a copaarg_partidos por partido_id.",
+    "copaarg_partidos": (
+        "Partidos de la Copa Argentina, fuente cruda: edicion, ronda, marcador, "
+        "árbitro y estadio. Para resultados, preferí v_partido_equipo."
+    ),
+    "copaarg_goles": (
+        "Goles de la Copa Argentina, fuente cruda. Se unen a copaarg_partidos por "
+        "partido_id. Para goleadores, preferí v_goles."
+    ),
     "campeones_primera": (
         "Palmarés de Primera, un torneo por fila: campeon, subcampeon, formato, "
         "puntos_por_victoria, goleador_del_torneo. No es el detalle partido a partido. "
@@ -104,6 +121,35 @@ DESCRIPCIONES: dict[str, str] = {
     "ciclos_dt_resumen": "Promedios de ciclos por club: cuántos DT, duración media, interinos.",
     "fallos_arbitros": "Fallos puntuales de un árbitro: minuto, tipo, equipo favorecido y perjudicado.",
     "fallos_arbitros_control": "Control de si los totales de tarjetas de la tabla cierran con la otra fuente.",
+    "club_alias": (
+        "Vista materializada de grafías. alias es el texto de origen, alias_norm "
+        "es ole.sin_tildes(alias), club_canonico es el nombre para agrupar y pais "
+        "separa homónimos (River Plate argentino y River Plate de Montevideo). "
+        "equipo_id, origen y confianza (alta, dudosa, sin_equivalente, sin_mapeo). "
+        "Hay índice único en alias_norm."
+    ),
+    "v_partido": (
+        "Vista auxiliar: un partido ya deduplicado entre lpf_2022_2026, "
+        "nuevos_partidos, copaarg_partidos, det_partidos y partidos. Local y "
+        "visitante van en la misma fila. Para resultados, rachas, historial, "
+        "local/visitante y hace cuánto, usá v_partido_equipo."
+    ),
+    "v_partido_equipo": (
+        "Una fila por equipo y partido, todas las competencias, sin duplicar fuentes. "
+        "fecha, competencia, torneo, fase, equipo, rival, condicion (local o "
+        "visitante), gf, gc, resultado (G/E/P según el marcador, no la tanda), pts, "
+        "definicion, penales_favor, penales_contra, tanda_favor, tanda_contra, "
+        "arbitro, fuente, n_fuentes, equipo_pais y rival_pais. Unos 2628 partidos "
+        "tienen fecha NULL. Es la vista para resultados, rachas, historial, "
+        "local/visitante y hace cuánto."
+    ),
+    "v_goles": (
+        "Un gol por fila, con el club ya canonizado: det_goles (Liga Profesional y "
+        "Copa de la Liga) más copaarg_goles (Copa Argentina). autor, equipo, rival, "
+        "minuto, tipo, competencia, fecha, torneo, asistente (NULL en la Copa "
+        "Argentina), local, visitante y fuente. No cubre el gol a gol anterior a "
+        "esas fuentes."
+    ),
 }
 
 
@@ -227,7 +273,8 @@ def texto_del_catalogo(catalogo: Catalogo) -> str:
     """Texto plano para pegar en el prompt. Sin ids de planillas ni rutas de CSV."""
     if catalogo.leido_de_la_base:
         origen = (
-            "Listado cruzado con information_schema.columns del esquema ole. "
+            "Listado cruzado con information_schema.columns del esquema ole "
+            "y, para las vistas materializadas, con pg_catalog. "
             "Si una columna dice «nueva», está en la base y no estaba en schema.json: se puede usar."
         )
     else:
