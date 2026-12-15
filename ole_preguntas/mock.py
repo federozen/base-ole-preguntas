@@ -67,16 +67,21 @@ def borrador_simulado(pregunta: str, _catalogo: str = "") -> BorradorSql:
     if "racha" in clave or "sin perder" in clave:
         return BorradorSql(
             sql="""
-            WITH partidos_river AS (
+            WITH eq AS (
+              SELECT DISTINCT club_canonico
+              FROM ole.club_alias
+              WHERE alias_norm = ole.sin_tildes('River Plate')
+                AND pais = 'ARG'
+            ),
+            partidos_river AS (
               SELECT
-                fecha,
-                CASE
-                  WHEN local ILIKE '%river%' AND goles_local >= goles_visitante THEN 1
-                  WHEN visitante ILIKE '%river%' AND goles_visitante >= goles_local THEN 1
-                  ELSE 0
-                END AS no_perdio
-              FROM ole.lpf_2022_2026
-              WHERE local ILIKE '%river%' OR visitante ILIKE '%river%'
+                v.fecha,
+                CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS no_perdio
+              FROM ole.v_partido_equipo AS v
+              JOIN eq ON eq.club_canonico = v.equipo
+              WHERE v.fecha IS NOT NULL
+                AND v.resultado IS NOT NULL
+                AND v.fuente = 'lpf_2022_2026'
             ),
             marcados AS (
               SELECT
@@ -91,7 +96,10 @@ def borrador_simulado(pregunta: str, _catalogo: str = "") -> BorradorSql:
             GROUP BY grupo
             ORDER BY partidos DESC
             """,
-            aclaracion="Modo de prueba. Una racha sin perder se corta cuando el equipo queda abajo en el marcador.",
+            aclaracion=(
+                "Modo de prueba. La racha sale de v_partido_equipo, "
+                "con River resuelto en club_alias. Se corta cuando resultado es P."
+            ),
             grafico="barras",
             eje_x="fecha",
             eje_y="partidos",
@@ -100,12 +108,13 @@ def borrador_simulado(pregunta: str, _catalogo: str = "") -> BorradorSql:
         return BorradorSql(
             sql="""
             SELECT autor, COUNT(*) AS goles
-            FROM ole.det_goles
+            FROM ole.v_goles
+            WHERE fuente = 'det_goles'
             GROUP BY autor
             ORDER BY goles DESC
             LIMIT 10
             """,
-            aclaracion="Modo de prueba. Cada fila de det_goles es un gol.",
+            aclaracion="Modo de prueba. Cada fila de v_goles con fuente det_goles es un gol.",
             grafico="barras",
             eje_x="autor",
             eje_y="goles",

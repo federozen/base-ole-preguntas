@@ -128,9 +128,12 @@ def test_listar_columnas_lee_information_schema(monkeypatch):
         def cursor(self):
             return Cursor(self)
 
-    monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: Conexion())
+    conexion = Conexion()
+    monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: conexion)
     filas = listar_columnas_postgres("postgresql://u:p@h:6543/postgres", ["p"])
     assert filas == [("partidos", "columna_nueva", "text")]
+    # information_schema no lista vistas materializadas: club_alias se lee de pg_catalog.
+    assert any("information_schema.columns" in sql and "relkind = 'm'" in sql for sql in conexion.sqls)
 
 
 def test_transaction_real_no_acepta_readonly():

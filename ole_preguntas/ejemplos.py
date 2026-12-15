@@ -1,8 +1,8 @@
 """Preguntas de ejemplo, armadas sobre tablas que existen en schema.json.
 
 Sirven para probar el recorrido sin tener que inventar la primera consulta:
-árbitros y Boca (det_rojas + lpf_2022_2026), rachas (lpf_2022_2026),
-goleadores (det_goles), ciclos de DT y sanciones del tribunal.
+árbitros y Boca (det_rojas + lpf_2022_2026), rachas (v_partido_equipo),
+goleadores (v_goles), ciclos de DT y sanciones del tribunal.
 """
 
 EJEMPLOS: tuple[str, ...] = (
