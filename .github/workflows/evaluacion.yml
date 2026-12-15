@@ -1,0 +1,41 @@
+name: Evaluacion
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  evaluacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Dependencias
+        run: pip install -r requirements.txt
+
+      - name: Tests
+        run: pytest
+
+      - name: Deriva de la base
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m eval.correr --solo-referencia
+
+      - name: Preguntas contra el modelo
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_EFFORT: ${{ secrets.LLM_EFFORT }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LIMITE_FILAS: ${{ secrets.LIMITE_FILAS }}
+        run: python -m eval.correr

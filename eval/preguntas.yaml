@@ -1,0 +1,2131 @@
+version: 1
+actualizado: '2026-12-15'
+nota: |
+  Preguntas en rioplatense para puntuar la app. Cada ítem trae el SQL de referencia, la respuesta que dio ese SQL el 15/12/2026 y la regla para comparar la tabla del modelo.
+
+  No encontré en el repo, los issues ni los commits un listado de 13 preguntas del test manual del 11/12. Las primeras son los chequeos que sí estaban (Boca-River, rachas, Independiente de visitante ante Racing) y las cinco preguntas de ejemplo que la app ya tenía ese día, pasadas a las vistas cuando la vista es la fuente correcta.
+
+  River Plate de Montevideo queda afuera: el alias pide pais = 'ARG'. Los dos equipo_id 130 y 350 no entran en estas cuentas.
+huecos:
+- 2628 partidos de v_partido no tienen fecha. Rachas y «último» los excluyen. El total del historial los incluye.
+- Unos 90 partidos de la vista por equipo no tienen marcador. Estos cruces no dependen de ellos.
+- El árbitro falta en la mayor parte del historial. Las preguntas de árbitro se quedan en lpf_2022_2026 o en Copa Argentina,
+  donde el dato está.
+- v_goles no es el gol a gol desde 1905. Cubre Liga, Copa de la Liga y Copa Argentina. El goleador de un torneo viejo sale
+  del palmarés.
+- En Copa Argentina el asistente viene vacío.
+- 'Los nombres de jugadores no están unificados: dos grafías del mismo autor se cuentan aparte.'
+preguntas:
+- id: 01-boca-river-totales
+  categoria: historial
+  pregunta: '¿Cómo es el historial de Boca Juniors contra River Plate? Contá cada partido una sola vez, del lado de Boca,
+    con el marcador: una definición por penales no convierte el empate en victoria. Quiero una sola fila con partidos, victorias
+    de Boca, empates, victorias de River, goles de Boca y goles de River.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: &id001
+    - partidos
+    - ganados_a
+    - empates
+    - ganados_b
+    - goles_a
+    - goles_b
+    filas:
+    - - 248
+      - 90
+      - 78
+      - 80
+      - 324
+      - 305
+  notas: 'Chequeo conocido. Los goles de River suman 305, no 306: 282+32+9+1+0 en el marcador, sin la tanda. Entran los 16
+    partidos sin fecha, porque el total no ordena por fecha.'
+- id: 02-boca-river-por-competencia
+  categoria: historial
+  pregunta: 'Abrime el historial Boca Juniors contra River Plate por competencia, del lado de Boca y según el marcador (los
+    penales no cambian el empate). Por cada competencia: partidos, victorias de Boca, empates, victorias de River, goles de
+    Boca y goles de River.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT
+      v.competencia,
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+    GROUP BY v.competencia
+    ORDER BY partidos DESC, v.competencia
+  comparacion: filas
+  esperado:
+    columnas:
+    - competencia
+    - partidos
+    - ganados_a
+    - empates
+    - ganados_b
+    - goles_a
+    - goles_b
+    filas:
+    - - Campeonato de Primera División
+      - 210
+      - 77
+      - 64
+      - 69
+      - 282
+      - 266
+    - - Copa Libertadores
+      - 28
+      - 11
+      - 7
+      - 10
+      - 32
+      - 29
+    - - Copa de la Liga Profesional
+      - 7
+      - 2
+      - 4
+      - 1
+      - 9
+      - 9
+    - - Supercopa Sudamericana
+      - 2
+      - 0
+      - 2
+      - 0
+      - 1
+      - 1
+    - - Copa Argentina
+      - 1
+      - 0
+      - 1
+      - 0
+      - 0
+      - 0
+  notas: Primera 210 y Libertadores 28 son el corte que se venía chequeando a mano.
+- id: 03-racha-boca-primera
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha invicta más larga de Boca Juniors en el Campeonato de Primera División? Invicto es victoria
+    o empate en el marcador. Dejá afuera los partidos sin fecha. Si hay empate de largo, quedate con la que termina más tarde.
+    Decime desde, hasta y cuántos partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '1998-05-05'
+      - '1999-06-01'
+      - 40
+  notas: 'Chequeo conocido: Boca 40 entre 1998 y 1999, solo en Primera.'
+- id: 04-racha-racing-primera
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha invicta más larga de Racing Club en el Campeonato de Primera División? Invicto es victoria
+    o empate en el marcador y los partidos sin fecha no entran. Si hay dos del mismo largo, quedate con la que termina más
+    tarde. Decime desde, hasta y cuántos partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '1965-10-03'
+      - '1966-08-28'
+      - 39
+  notas: Hay otra racha de Racing de 39 partidos, del 21/09/1913 al 08/12/1915. El desempate por la fecha de cierre deja la
+    de 1965-1966.
+- id: 05-racha-river-todas
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha invicta más larga de River Plate en cualquier competencia, contando solo partidos con fecha?
+    Invicto es victoria o empate en el marcador. Si empatan en largo, la que termina más tarde. Decime desde, hasta y partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE TRUE
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '2018-02-28'
+      - '2018-10-07'
+      - 31
+  notas: River 31 es en todas las competencias (2018), no en la misma definición que los 40 de Boca en Primera. En Primera
+    sola, la más larga de River es de 29.
+- id: 06-ultima-ind-visitante-racing
+  categoria: ultima_vez
+  pregunta: ¿Cuándo fue la última victoria de Independiente de visitante ante Racing Club? Contá victoria de marcador o tanda
+    a favor. Los partidos sin fecha no entran. Decime la fecha, los goles de Independiente, los de Racing y la competencia.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Independiente')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    )
+    SELECT v.fecha, v.gf, v.gc, v.competencia
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND v.condicion = 'visitante' AND (v.resultado = 'G' OR (v.definicion = 'penales' AND v.tanda_favor > v.tanda_contra))
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    - competencia
+    filas:
+    - - '2023-09-30'
+      - 2
+      - 0
+      - Copa de la Liga Profesional
+  notas: 'Chequeo conocido: 30/09/2023, 2-0, Copa de la Liga.'
+- id: 07-arbitro-rojas-boca
+  categoria: arbitros
+  pregunta: ¿Qué árbitro expulsó más jugadores de Boca Juniors en la Liga Profesional 2022-2026? Contá cada tarjeta roja de
+    det_rojas del equipo Boca y unite el árbitro por event_id con lpf_2022_2026. Si empatan, el nombre que va primero en el
+    alfabeto. Decime árbitro y cantidad.
+  sql: |
+    SELECT l.arbitro, COUNT(*) AS expulsiones
+    FROM ole.det_rojas AS r
+    JOIN ole.lpf_2022_2026 AS l ON l.event_id = r.event_id
+    JOIN ole.club_alias AS c
+      ON c.alias_norm = ole.sin_tildes(r.equipo)
+     AND c.pais = 'ARG'
+     AND c.club_canonico = 'Boca Juniors'
+    WHERE l.arbitro IS NOT NULL AND btrim(l.arbitro) <> ''
+    GROUP BY l.arbitro
+    ORDER BY expulsiones DESC, l.arbitro
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - expulsiones
+    filas:
+    - - Darío Herrera
+      - 7
+  notas: Es la pregunta de ejemplo de la app desde el 11/12. Con el club canónico da Herrera, 7.
+- id: 08-racha-river-desde-2022
+  categoria: rachas
+  pregunta: Desde 2022, ¿cuál fue la racha invicta más larga de River Plate sumando Campeonato de Primera División y Copa
+    de la Liga Profesional? Invicto es victoria o empate en el marcador. Sin partidos sin fecha. Si empatan, la que termina
+    más tarde. Decime desde, hasta y partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.fecha >= DATE '2022-01-01' AND v.competencia IN ('Campeonato de Primera División', 'Copa de la Liga Profesional')
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '2025-03-09'
+      - '2025-09-13'
+      - 18
+  notas: 'Reemplaza el ejemplo de la barra que decía «en lpf_2022_2026»: acá el universo es la vista, esas dos competencias,
+    desde 2022.'
+- id: 09-top-goleadores-vista
+  categoria: goleadores
+  pregunta: ¿Quiénes son los cinco máximos goleadores en la vista de goles (Liga Profesional, Copa de la Liga y Copa Argentina,
+    no el historial desde 1905)? Si empatan en goles, orden alfabético del autor. Decime autor y goles.
+  sql: |
+    SELECT autor, COUNT(*) AS goles
+    FROM ole.v_goles
+    GROUP BY autor
+    ORDER BY goles DESC, autor
+    LIMIT 5
+  comparacion: filas
+  esperado:
+    columnas:
+    - autor
+    - goles
+    filas:
+    - - Adrián Martínez
+      - 65
+    - - Gabriel Ávalos
+      - 61
+    - - Miguel Merentiel
+      - 59
+    - - Nicolás Fernández
+      - 56
+    - - Miguel Borja
+      - 53
+  notas: El ejemplo del 11/12 pedía el top 10 de det_goles. Esta usa v_goles y corta en cinco.
+- id: 10-ciclo-mas-corto
+  categoria: tecnicos
+  pregunta: ¿Qué directores técnicos tienen el ciclo más corto en ciclos_dt, contando solo ciclos con días en el cargo mayores
+    a cero? Si empatan, listá a todos, con el nombre y los días, como figuran en la tabla.
+  sql: |
+    SELECT dt, dias_en_el_cargo
+    FROM ole.ciclos_dt
+    WHERE dias_en_el_cargo = (
+      SELECT MIN(dias_en_el_cargo)
+      FROM ole.ciclos_dt
+      WHERE dias_en_el_cargo > 0
+    )
+    ORDER BY dt
+  comparacion: filas
+  esperado:
+    columnas:
+    - dt
+    - dias_en_el_cargo
+    filas:
+    - - Juan Carlos Roldán
+      - 2
+    - - Marcelo Escudero
+      - 2
+  notas: 'Es la pregunta de ejemplo del ciclo más corto. Hay empate en 2 días: no queda uno solo.'
+- id: 11-sanciones-top
+  categoria: tribunal
+  pregunta: ¿Qué cinco clubes acumulan más fechas de sanción en el tribunal? Sumá la columna partidos y agrupá por club_canonico.
+    Si empatan en fechas, el nombre que va primero. Decime club y fechas.
+  sql: |
+    SELECT club_canonico, SUM(partidos) AS fechas
+    FROM ole.tribunal
+    WHERE club_canonico IS NOT NULL AND partidos IS NOT NULL
+    GROUP BY club_canonico
+    ORDER BY fechas DESC, club_canonico
+    LIMIT 5
+  comparacion: filas
+  esperado:
+    columnas:
+    - club_canonico
+    - fechas
+    filas:
+    - - Huracán
+      - 54
+    - - Talleres (Córdoba)
+      - 53
+    - - Racing Club
+      - 50
+    - - Estudiantes (La Plata)
+      - 46
+    - - Defensa y Justicia
+      - 40
+  notas: Pregunta de ejemplo de la app desde el 11/12.
+- id: 12-ciclo-gallardo
+  categoria: tecnicos
+  pregunta: ¿Cuál es el ciclo más largo de la tabla ciclos_dt? Quedate con el de más días en el cargo. Si empatan, el DT que
+    va primero en el alfabeto. Decime el nombre del DT, el club como figura en la tabla y los días.
+  sql: |
+    SELECT dt, club, dias_en_el_cargo
+    FROM ole.ciclos_dt
+    WHERE dias_en_el_cargo IS NOT NULL
+    ORDER BY dias_en_el_cargo DESC, dt
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - dt
+    - club
+    - dias_en_el_cargo
+    filas:
+    - - Marcelo Gallardo
+      - Club Atlético River Plate
+      - 3051
+- id: 13-boca-river-de-local
+  categoria: local_visitante
+  pregunta: 'Cuando Boca Juniors es local contra River Plate, ¿cómo le fue según el marcador? Una fila: partidos, victorias
+    de Boca, empates y derrotas. Los penales no cambian el empate del marcador.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS perdidos
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+      AND v.condicion = 'local'
+  comparacion: filas
+  esperado:
+    columnas:
+    - partidos
+    - ganados
+    - empates
+    - perdidos
+    filas:
+    - - 125
+      - 56
+      - 39
+      - 30
+- id: 14-boca-racing-totales
+  categoria: historial
+  pregunta: 'Historial de Boca Juniors contra Racing Club, del lado de Boca, según el marcador. Una fila: partidos, victorias
+    de Boca, empates, victorias de Racing, goles de Boca y goles de Racing.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 224
+      - 94
+      - 56
+      - 74
+      - 320
+      - 286
+- id: 15-independiente-racing-totales
+  categoria: historial
+  pregunta: 'Historial de Independiente contra Racing Club, el clásico de Avellaneda, del lado de Independiente y según el
+    marcador. Una fila: partidos, victorias de Independiente, empates, victorias de Racing, goles de Independiente y goles
+    de Racing.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Independiente')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 240
+      - 90
+      - 80
+      - 70
+      - 351
+      - 303
+- id: 16-central-newells-totales
+  categoria: historial
+  pregunta: 'Historial de Rosario Central contra Newell''s Old Boys, del lado de Central y según el marcador. Una fila: partidos,
+    victorias de Central, empates, victorias de Newell''s, goles de Central y goles de Newell''s.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Rosario Central')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Newell''s Old Boys')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 190
+      - 63
+      - 83
+      - 44
+      - 225
+      - 188
+- id: 17-sanlorenzo-huracan-totales
+  categoria: historial
+  pregunta: 'Historial de San Lorenzo contra Huracán, del lado de San Lorenzo y según el marcador. Una fila: partidos, victorias
+    de San Lorenzo, empates, victorias de Huracán, goles de San Lorenzo y goles de Huracán.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('San Lorenzo')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Huracán')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 175
+      - 78
+      - 50
+      - 47
+      - 303
+      - 217
+- id: 18-velez-river-totales
+  categoria: historial
+  pregunta: 'Historial de Vélez Sarsfield contra River Plate, del lado de Vélez y según el marcador. Una fila: partidos, victorias
+    de Vélez, empates, victorias de River, goles de Vélez y goles de River.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Vélez Sarsfield')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 205
+      - 54
+      - 59
+      - 92
+      - 230
+      - 327
+- id: 19-estudiantes-gimnasia-totales
+  categoria: historial
+  pregunta: 'Historial de Estudiantes (La Plata) contra Gimnasia y Esgrima (La Plata), del lado de Estudiantes y según el
+    marcador. Una fila: partidos, victorias de Estudiantes, empates, victorias de Gimnasia, goles de Estudiantes y goles de
+    Gimnasia.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Estudiantes (La Plata)')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Gimnasia y Esgrima (La Plata)')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 176
+      - 65
+      - 66
+      - 45
+      - 253
+      - 209
+- id: 20-boca-sanlorenzo-totales
+  categoria: historial
+  pregunta: 'Historial de Boca Juniors contra San Lorenzo, del lado de Boca y según el marcador. Una fila: partidos, victorias
+    de Boca, empates, victorias de San Lorenzo, goles de Boca y goles de San Lorenzo.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('San Lorenzo')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 199
+      - 68
+      - 51
+      - 80
+      - 267
+      - 279
+- id: 21-river-independiente-totales
+  categoria: historial
+  pregunta: 'Historial de River Plate contra Independiente, del lado de River y según el marcador. Una fila: partidos, victorias
+    de River, empates, victorias de Independiente, goles de River y goles de Independiente.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Independiente')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+      COALESCE(SUM(v.gf), 0) AS goles_a,
+      COALESCE(SUM(v.gc), 0) AS goles_b
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas: *id001
+    filas:
+    - - 207
+      - 90
+      - 62
+      - 55
+      - 317
+      - 230
+- id: 22-boca-river-sin-fecha
+  categoria: historial
+  pregunta: ¿Cuántos partidos entre Boca Juniors y River Plate no tienen fecha cargada? Contá cada partido una sola vez, del
+    lado de Boca.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT COUNT(*) AS sin_fecha
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NULL
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - sin_fecha
+    filas:
+    - - 16
+  notas: 'Hueco conocido: estos 16 entran en el total del historial y quedan afuera de rachas y de «último».'
+- id: 23-boca-river-penales
+  categoria: historial
+  pregunta: ¿Cuántos partidos entre Boca Juniors y River Plate se definieron por penales? Contá cada partido una vez, del
+    lado de Boca, cuando definicion es penales.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT COUNT(*) AS a_penales
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.definicion = 'penales'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - a_penales
+    filas:
+    - - 3
+- id: 24-boca-river-de-visitante
+  categoria: local_visitante
+  pregunta: 'Cuando Boca Juniors juega de visitante contra River Plate, ¿cómo le fue según el marcador? Una fila: partidos,
+    victorias de Boca, empates y derrotas.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT
+      COUNT(*) AS partidos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS perdidos
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+      AND v.condicion = 'visitante'
+  comparacion: filas
+  esperado:
+    columnas:
+    - partidos
+    - ganados
+    - empates
+    - perdidos
+    filas:
+    - - 123
+      - 34
+      - 39
+      - 50
+- id: 25-river-gano-de-local-a-boca
+  categoria: local_visitante
+  pregunta: ¿Cuántas veces le ganó River Plate a Boca Juniors jugando de local, según el marcador? Un solo número.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT COUNT(*) AS victorias
+    FROM ole.v_partido_equipo AS v
+    JOIN eq ON eq.club_canonico = v.equipo
+    WHERE v.rival = 'Boca Juniors' AND v.rival_pais = 'ARG' AND v.condicion = 'local' AND v.resultado = 'G'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - victorias
+    filas:
+    - - 50
+- id: 26-racha-victorias-boca
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha de victorias más larga de Boca Juniors en el Campeonato de Primera División? Acá el empate
+    corta. Sin partidos sin fecha. Si empatan en largo, la que termina más tarde. Decime desde, hasta y partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado = 'G' THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '2006-04-02'
+      - '2006-09-03'
+      - 12
+- id: 27-racha-river-primera
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha invicta más larga de River Plate solo en el Campeonato de Primera División? Invicto es victoria
+    o empate en el marcador. Sin partidos sin fecha. Si empatan, la que termina más tarde. Decime desde, hasta y partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '1994-04-15'
+      - '1994-12-18'
+      - 29
+- id: 28-racha-independiente-primera
+  categoria: rachas
+  pregunta: ¿Cuál fue la racha invicta más larga de Independiente en el Campeonato de Primera División? Invicto es victoria
+    o empate en el marcador. Sin partidos sin fecha. Si empatan, la que termina más tarde. Decime desde, hasta y partidos.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Independiente')
+    ),
+    partidos AS (
+      SELECT v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      JOIN eq ON eq.club_canonico = v.equipo
+      WHERE v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END) OVER (ORDER BY fecha, rival) AS corte
+      FROM partidos
+    )
+    SELECT MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+    FROM marcados
+    WHERE sigue = 1
+    GROUP BY corte
+    ORDER BY partidos DESC, hasta DESC
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - '1993-03-07'
+      - '1993-10-17'
+      - 28
+- id: 29-racha-mas-larga-primera
+  categoria: rachas
+  pregunta: ¿Qué club argentino tiene la racha invicta más larga del Campeonato de Primera División? Invicto es victoria o
+    empate en el marcador. Sin partidos sin fecha. Si empatan, la que termina más tarde y, si sigue el empate, el nombre del
+    club. Decime el club, desde, hasta y partidos.
+  sql: |
+    WITH partidos AS (
+      SELECT v.equipo, v.fecha, v.rival,
+        CASE WHEN v.resultado IN ('G', 'E') THEN 1 ELSE 0 END AS sigue
+      FROM ole.v_partido_equipo AS v
+      WHERE v.equipo_pais = 'ARG'
+        AND v.competencia = 'Campeonato de Primera División'
+        AND v.fecha IS NOT NULL
+        AND v.resultado IS NOT NULL
+    ),
+    marcados AS (
+      SELECT equipo, fecha, sigue,
+        SUM(CASE WHEN sigue = 0 THEN 1 ELSE 0 END)
+          OVER (PARTITION BY equipo ORDER BY fecha, rival) AS corte
+      FROM partidos
+    ),
+    rachas AS (
+      SELECT equipo, MIN(fecha) AS desde, MAX(fecha) AS hasta, COUNT(*) AS partidos
+      FROM marcados
+      WHERE sigue = 1
+      GROUP BY equipo, corte
+    )
+    SELECT equipo, desde, hasta, partidos
+    FROM rachas
+    ORDER BY partidos DESC, hasta DESC, equipo
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - equipo
+    - desde
+    - hasta
+    - partidos
+    filas:
+    - - Boca Juniors
+      - '1998-05-05'
+      - '1999-06-01'
+      - 40
+- id: 30-ultimo-superclasico
+  categoria: ultima_vez
+  pregunta: '¿Cuál fue el último partido con fecha entre Boca Juniors y River Plate? Miralo del lado de Boca: fecha, goles
+    de Boca, goles de River, condición de Boca y competencia.'
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT v.fecha, v.gf, v.gc, v.condicion, v.competencia
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND TRUE
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    - condicion
+    - competencia
+    filas:
+    - - '2026-11-01'
+      - 1
+      - 0
+      - local
+      - Campeonato de Primera División
+- id: 31-boca-gano-de-visitante-a-river
+  categoria: ultima_vez
+  pregunta: ¿Cuándo fue la última vez que Boca Juniors le ganó a River Plate de visitante, según el marcador? Sin partidos
+    sin fecha. Decime fecha, goles de Boca y goles de River.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT v.fecha, v.gf, v.gc
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND v.condicion = 'visitante' AND v.resultado = 'G'
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    filas:
+    - - '2026-04-19'
+      - 1
+      - 0
+- id: 32-racing-local-vs-independiente
+  categoria: ultima_vez
+  pregunta: ¿Cuándo fue la última victoria de Racing Club de local ante Independiente, según el marcador? Sin partidos sin
+    fecha. Decime fecha, goles de Racing, goles de Independiente y competencia.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Independiente')
+    )
+    SELECT v.fecha, v.gf, v.gc, v.competencia
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND v.condicion = 'local' AND v.resultado = 'G'
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    - competencia
+    filas:
+    - - '2022-07-10'
+      - 1
+      - 0
+      - Campeonato de Primera División
+- id: 33-central-visitante-newells
+  categoria: ultima_vez
+  pregunta: ¿Cuándo fue la última victoria de Rosario Central de visitante ante Newell's Old Boys, según el marcador? Sin
+    partidos sin fecha. Decime fecha, goles de Central, goles de Newell's y competencia.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Rosario Central')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Newell''s Old Boys')
+    )
+    SELECT v.fecha, v.gf, v.gc, v.competencia
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND v.condicion = 'visitante' AND v.resultado = 'G'
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    - competencia
+    filas:
+    - - '2026-03-01'
+      - 2
+      - 0
+      - Campeonato de Primera División
+- id: 34-ultimo-boca-libertadores
+  categoria: ultima_vez
+  pregunta: ¿Cuál fue el último partido con fecha de Boca Juniors por Copa Libertadores? Decime fecha, rival, goles de Boca,
+    goles del rival y si Boca era local o visitante.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    )
+    SELECT v.fecha, v.rival, v.gf, v.gc, v.condicion
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    WHERE v.fecha IS NOT NULL
+      AND v.competencia = 'Copa Libertadores'
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - rival
+    - gf
+    - gc
+    - condicion
+    filas:
+    - - '2026-05-28'
+      - Universidad Católica (Chile)
+      - 0
+      - 1
+      - local
+- id: 35-goleada-river-primera
+  categoria: ultima_vez
+  pregunta: ¿Cuál fue la última goleada de River Plate en el Campeonato de Primera División, entendiendo goleada como cuatro
+    goles o más de diferencia a favor? Sin partidos sin fecha. Decime fecha, rival, goles de River y goles del rival.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT v.fecha, v.rival, v.gf, v.gc
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    WHERE v.fecha IS NOT NULL
+      AND v.competencia = 'Campeonato de Primera División' AND v.gf - v.gc >= 4
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - rival
+    - gf
+    - gc
+    filas:
+    - - '2026-12-06'
+      - Independiente
+      - 6
+      - 1
+- id: 36-ultimo-empate-boca-racing
+  categoria: ultima_vez
+  pregunta: ¿Cuándo fue el último empate en el marcador entre Boca Juniors y Racing Club? Del lado de Boca, sin partidos sin
+    fecha. Decime fecha, goles de Boca, goles de Racing y la condición de Boca.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    )
+    SELECT v.fecha, v.gf, v.gc, v.condicion
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.fecha IS NOT NULL
+      AND v.resultado = 'E'
+    ORDER BY v.fecha DESC
+    LIMIT 1
+  comparacion: fecha
+  esperado:
+    columnas:
+    - fecha
+    - gf
+    - gc
+    - condicion
+    filas:
+    - - '2026-08-23'
+      - 1
+      - 1
+      - visitante
+- id: 37-goleadores-primera-2024
+  categoria: goleadores
+  pregunta: ¿Quiénes fueron los cinco máximos goleadores del Campeonato de Primera División en 2024, con los goles que están
+    en la vista (no el palmarés)? El año es el de la fecha del gol, del 1/1/2024 al 31/12/2024. Si empatan en goles, orden
+    alfabético. Decime autor y goles.
+  sql: |
+    SELECT autor, COUNT(*) AS goles
+    FROM ole.v_goles
+    WHERE competencia = 'Campeonato de Primera División'
+      AND fecha >= DATE '2024-01-01'
+      AND fecha < DATE '2025-01-01'
+    GROUP BY autor
+    ORDER BY goles DESC, autor
+    LIMIT 5
+  comparacion: filas
+  esperado:
+    columnas:
+    - autor
+    - goles
+    filas:
+    - - Franco Jara
+      - 13
+    - - Braian Romero
+      - 12
+    - - Miguel Borja
+      - 11
+    - - Mateo Pellegrino
+      - 10
+    - - Milton Giménez
+      - 10
+- id: 38-goles-de-penal
+  categoria: goleadores
+  pregunta: ¿Cuántos goles de penal hay cargados en la vista de goles? Un número. El tipo figura como penal.
+  sql: |
+    SELECT COUNT(*) AS goles FROM ole.v_goles WHERE tipo = 'penal'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - goles
+    filas:
+    - - 917
+  notas: Solo cubre las fuentes de v_goles, no el historial completo.
+- id: 39-goles-en-contra
+  categoria: goleadores
+  pregunta: ¿Cuántos goles en contra hay cargados en la vista de goles? Un número. El tipo figura como en contra.
+  sql: |
+    SELECT COUNT(*) AS goles FROM ole.v_goles WHERE tipo = 'en contra'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - goles
+    filas:
+    - - 261
+- id: 40-merentiel-boca
+  categoria: goleadores
+  pregunta: ¿Cuántos goles tiene Miguel Merentiel con Boca Juniors en la vista de goles? Un número.
+  sql: |
+    SELECT COUNT(*) AS goles
+    FROM ole.v_goles
+    WHERE autor = 'Miguel Merentiel'
+      AND equipo = 'Boca Juniors'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - goles
+    filas:
+    - - 52
+- id: 41-goleador-liga-2024
+  categoria: goleadores
+  pregunta: Según el palmarés de campeones de Primera, ¿quién figura como goleador del Torneo de la Liga Profesional 2024
+    (Torneo Betano) y con cuántos goles? Dejá el nombre como está escrito en la tabla.
+  sql: |
+    SELECT goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2024 (Torneo Betano)'
+  comparacion: filas
+  esperado:
+    columnas:
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Franco Jara [Atlético Tucumán]
+      - 13
+  notas: El gol a gol de esa época no está en v_goles para todo el historial; el palmarés sí tiene el goleador del torneo.
+- id: 42-goleador-copa-liga-2024
+  categoria: goleadores
+  pregunta: Según el palmarés, ¿quién figura como goleador de la Copa de la Liga Profesional 2024 y con cuántos goles? El
+    nombre, como está en la tabla.
+  sql: |
+    SELECT goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Copa de la Liga Profesional 2024'
+  comparacion: filas
+  esperado:
+    columnas:
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Miguel Borja [River Plate]
+      - 13
+- id: 43-river-copa-argentina-goleadores
+  categoria: goleadores
+  pregunta: ¿Quiénes son los máximos goleadores de River Plate en la Copa Argentina, dentro de la vista de goles? Si empatan
+    en el máximo, listá a todos, con autor y goles, en orden alfabético.
+  sql: |
+    WITH goles AS (
+      SELECT autor, COUNT(*) AS goles
+      FROM ole.v_goles
+      WHERE equipo = 'River Plate'
+        AND competencia = 'Copa Argentina'
+      GROUP BY autor
+    )
+    SELECT autor, goles
+    FROM goles
+    WHERE goles = (SELECT MAX(goles) FROM goles)
+    ORDER BY autor
+  comparacion: filas
+  esperado:
+    columnas:
+    - autor
+    - goles
+    filas:
+    - - Ignacio Fernández
+      - 8
+    - - Ignacio Scocco
+      - 8
+    - - Lucas Alario
+      - 8
+- id: 44-asistencias-primera
+  categoria: goleadores
+  pregunta: '¿Quiénes dieron más asistencias en el Campeonato de Primera División, con lo que está en la vista de goles? La
+    Copa Argentina no trae asistente: no la mezcles. Top 3. Si empatan, orden alfabético. Decime asistente y asistencias.'
+  sql: |
+    SELECT asistente, COUNT(*) AS asistencias
+    FROM ole.v_goles
+    WHERE competencia = 'Campeonato de Primera División'
+      AND asistente IS NOT NULL
+      AND btrim(asistente) <> ''
+    GROUP BY asistente
+    ORDER BY asistencias DESC, asistente
+    LIMIT 3
+  comparacion: filas
+  esperado:
+    columnas:
+    - asistente
+    - asistencias
+    filas:
+    - - Sebastián Villa
+      - 29
+    - - Ignacio Malcorra
+      - 24
+    - - Nicolás Fernández
+      - 20
+- id: 45-mejor-local-2024
+  categoria: local_visitante
+  pregunta: En el Campeonato de Primera División, entre el 1/1/2024 y el 31/12/2024, ¿qué club argentino ganó más partidos
+    de local según el marcador? Si empatan, el nombre que va primero. Decime club y victorias.
+  sql: |
+    SELECT equipo, COUNT(*) AS victorias
+    FROM ole.v_partido_equipo
+    WHERE competencia = 'Campeonato de Primera División'
+      AND equipo_pais = 'ARG'
+      AND condicion = 'local'
+      AND resultado = 'G'
+      AND fecha >= DATE '2024-01-01'
+      AND fecha < DATE '2025-01-01'
+    GROUP BY equipo
+    ORDER BY victorias DESC, equipo
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - equipo
+    - victorias
+    filas:
+    - - Vélez Sarsfield
+      - 10
+- id: 46-libertadores-sin-puntos
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos de Copa Libertadores tienen puntos de liga cargados en la vista (la columna pts no es nula)?
+    Un número. En las copas pts tiene que quedar vacío.
+  sql: |
+    SELECT COUNT(*) AS con_puntos
+    FROM ole.v_partido_equipo
+    WHERE competencia = 'Copa Libertadores'
+      AND pts IS NOT NULL
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - con_puntos
+    filas:
+    - - 0
+- id: 47-partidos-copa-argentina
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos de Copa Argentina hay en la vista de un partido por fila? Un número.
+  sql: |
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido
+    WHERE competencia = 'Copa Argentina'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 1816
+- id: 48-boca-libertadores
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos jugó Boca Juniors por Copa Libertadores con resultado cargado? Un número.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    )
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido_equipo AS v
+    JOIN eq ON eq.club_canonico = v.equipo
+    WHERE v.competencia = 'Copa Libertadores' AND v.resultado IS NOT NULL
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 335
+- id: 49-racing-sudamericana
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos jugó Racing Club por Copa Sudamericana con resultado cargado? Un número.
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Racing Club')
+    )
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido_equipo AS v
+    JOIN eq ON eq.club_canonico = v.equipo
+    WHERE v.competencia = 'Copa Sudamericana' AND v.resultado IS NOT NULL
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 43
+- id: 50-supercopa-argentina
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos de Supercopa Argentina hay cargados en la vista de un partido por fila? Un número.
+  sql: |
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido
+    WHERE competencia = 'Supercopa Argentina'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 1
+  notas: Hay un solo partido. No alcanza para un ranking de la Supercopa.
+- id: 51-campeon-copa-liga-2024
+  categoria: por_competencia
+  pregunta: ¿Quién ganó la Copa de la Liga Profesional 2024 y quién fue el subcampeón, según el palmarés? Los nombres, como
+    están en la tabla.
+  sql: |
+    SELECT campeon, subcampeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Copa de la Liga Profesional 2024'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    filas:
+    - - Club Estudiantes de La Plata
+      - Club Atlético Vélez Sarsfield
+- id: 52-campeon-liga-2023
+  categoria: por_temporada
+  pregunta: ¿Quién salió campeón del Torneo de la Liga Profesional 2023, quién fue el subcampeón y qué DT figura como técnico
+    del campeón? Como está en el palmarés.
+  sql: |
+    SELECT campeon, subcampeon, dt_campeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2023'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    - dt_campeon
+    filas:
+    - - Club Atlético River Plate
+      - Club Atlético Talleres (Córdoba)
+      - Martín Demichelis
+- id: 53-campeon-liga-2024
+  categoria: por_temporada
+  pregunta: ¿Quién salió campeón del Torneo de la Liga Profesional 2024 (Torneo Betano), según el palmarés? El nombre como
+    está en la tabla.
+  sql: |
+    SELECT campeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2024 (Torneo Betano)'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    filas:
+    - - Club Atlético Vélez Sarsfield
+- id: 54-liga-2022-campeon-sub
+  categoria: por_temporada
+  pregunta: En el Torneo de la Liga Profesional 2022 (Torneo Binance), ¿quién fue el campeón y quién el subcampeón? Como figura
+    en el palmarés.
+  sql: |
+    SELECT campeon, subcampeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2022 (Torneo Binance)'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    filas:
+    - - Club Atlético Boca Juniors
+      - Racing Club
+- id: 55-partidos-primera-2024
+  categoria: por_temporada
+  pregunta: ¿Cuántos partidos del Campeonato de Primera División tienen fecha en 2024 (del 1/1/2024 al 31/12/2024) en la vista
+    de un partido por fila? Un número.
+  sql: |
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido
+    WHERE competencia = 'Campeonato de Primera División'
+      AND fecha >= DATE '2024-01-01'
+      AND fecha < DATE '2025-01-01'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 378
+- id: 56-goles-primera-2024
+  categoria: por_temporada
+  pregunta: ¿Cuántos goles del Campeonato de Primera División de 2024 hay en la vista de goles? El año es el de la fecha del
+    gol. Un número.
+  sql: |
+    SELECT COUNT(*) AS goles
+    FROM ole.v_goles
+    WHERE competencia = 'Campeonato de Primera División'
+      AND fecha >= DATE '2024-01-01'
+      AND fecha < DATE '2025-01-01'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - goles
+    filas:
+    - - 769
+- id: 57-equipos-primera-1998
+  categoria: por_temporada
+  pregunta: ¿Cuántos equipos argentinos distintos jugaron el Campeonato de Primera División en 1998, contando partidos con
+    fecha entre el 1/1/1998 y el 31/12/1998? Un número.
+  sql: |
+    SELECT COUNT(DISTINCT v.equipo) AS equipos
+    FROM ole.v_partido_equipo AS v
+    WHERE v.competencia = 'Campeonato de Primera División'
+      AND v.equipo_pais = 'ARG'
+      AND v.fecha >= DATE '1998-01-01'
+      AND v.fecha < DATE '1999-01-01'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - equipos
+    filas:
+    - - 22
+- id: 58-metropolitano-1967
+  categoria: por_temporada
+  pregunta: Según el palmarés, ¿quién ganó el Campeonato Metropolitano 1967, quién figura como goleador y con cuántos goles?
+    Los textos, como están en la tabla.
+  sql: |
+    SELECT campeon, goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Campeonato Metropolitano 1967'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Club Estudiantes de La Plata
+      - Bernardo Acosta [Lanús]
+      - 18
+- id: 59-puntos-clausura-2025
+  categoria: por_temporada
+  pregunta: 'En el torneo que la vista llama Liga Profesional - Torneo Clausura 2025, sumá la columna pts (solo filas donde
+    pts no es nula) por club argentino. Desempate: puntos, diferencia de gol, goles a favor y nombre. Los cinco primeros,
+    con club y puntos.'
+  sql: |
+    SELECT equipo, SUM(pts) AS puntos
+    FROM ole.v_partido_equipo
+    WHERE torneo = 'Liga Profesional - Torneo Clausura 2025'
+      AND equipo_pais = 'ARG'
+      AND pts IS NOT NULL
+    GROUP BY equipo
+    ORDER BY puntos DESC, SUM(gf) - SUM(gc) DESC, SUM(gf) DESC, equipo
+    LIMIT 5
+  comparacion: filas
+  esperado:
+    columnas:
+    - equipo
+    - puntos
+    filas:
+    - - Boca Juniors
+      - 35
+    - - Racing Club
+      - 33
+    - - Rosario Central
+      - 31
+    - - Estudiantes (La Plata)
+      - 31
+    - - Lanús
+      - 30
+  notas: pts ya viene calculado. El nombre del torneo es el texto de la vista, no un año suelto.
+- id: 60-boca-clausura-2025
+  categoria: por_temporada
+  pregunta: '¿Cómo le fue a Boca Juniors en la Liga Profesional - Torneo Clausura 2025, sumando solo las filas donde pts no
+    es nula? Una fila: puntos, partidos ganados, empatados y perdidos según el marcador, goles a favor y goles en contra.'
+  sql: |
+    WITH eq AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    )
+    SELECT
+      SUM(v.pts) AS puntos,
+      COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados,
+      COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+      COUNT(*) FILTER (WHERE v.resultado = 'P') AS perdidos,
+      COALESCE(SUM(v.gf), 0) AS goles_a_favor,
+      COALESCE(SUM(v.gc), 0) AS goles_en_contra
+    FROM ole.v_partido_equipo AS v
+    JOIN eq ON eq.club_canonico = v.equipo
+    WHERE v.torneo = 'Liga Profesional - Torneo Clausura 2025'
+      AND v.pts IS NOT NULL
+  comparacion: filas
+  esperado:
+    columnas:
+    - puntos
+    - ganados
+    - empates
+    - perdidos
+    - goles_a_favor
+    - goles_en_contra
+    filas:
+    - - 35
+      - 10
+      - 5
+      - 4
+      - 31
+      - 13
+- id: 61-campeon-copa-liga-2023
+  categoria: por_temporada
+  pregunta: ¿Quién ganó la Copa de la Liga Profesional 2023 y quién fue el subcampeón, según el palmarés?
+  sql: |
+    SELECT campeon, subcampeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Copa de la Liga Profesional 2023'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    filas:
+    - - Club Atlético Rosario Central
+      - Club Atlético Platense
+- id: 62-goleador-liga-2022
+  categoria: goleadores
+  pregunta: Según el palmarés, ¿quién figura como goleador del Torneo de la Liga Profesional 2022 (Torneo Binance) y con cuántos
+    goles? El nombre, como está en la tabla.
+  sql: |
+    SELECT goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2022 (Torneo Binance)'
+  comparacion: filas
+  esperado:
+    columnas:
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Mateo Retegui [Tigre]
+      - 19
+- id: 63-top-rojas-boca
+  categoria: arbitros
+  pregunta: Listame los cinco árbitros que más jugadores de Boca Juniors expulsaron en la Liga Profesional 2022-2026. Cada
+    roja de det_rojas del equipo Boca, árbitro por event_id desde lpf_2022_2026. Si empatan, nombre alfabético. Árbitro y
+    expulsiones.
+  sql: |
+    SELECT l.arbitro, COUNT(*) AS expulsiones
+    FROM ole.det_rojas AS r
+    JOIN ole.lpf_2022_2026 AS l ON l.event_id = r.event_id
+    JOIN ole.club_alias AS c
+      ON c.alias_norm = ole.sin_tildes(r.equipo)
+     AND c.pais = 'ARG'
+     AND c.club_canonico = 'Boca Juniors'
+    WHERE l.arbitro IS NOT NULL AND btrim(l.arbitro) <> ''
+    GROUP BY l.arbitro
+    ORDER BY expulsiones DESC, l.arbitro
+    LIMIT 5
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - expulsiones
+    filas:
+    - - Darío Herrera
+      - 7
+    - - Yael Falcón Pérez
+      - 5
+    - - Andrés Merlos
+      - 2
+    - - Facundo Tello
+      - 2
+    - - Fernando Echenique
+      - 2
+- id: 64-arbitro-mas-partidos-lpf
+  categoria: arbitros
+  pregunta: ¿Qué árbitro dirigió más partidos en la tabla lpf_2022_2026? Si empatan, el nombre que va primero. Decime árbitro
+    y partidos.
+  sql: |
+    SELECT arbitro, COUNT(*) AS partidos
+    FROM ole.lpf_2022_2026
+    WHERE arbitro IS NOT NULL AND btrim(arbitro) <> ''
+    GROUP BY arbitro
+    ORDER BY partidos DESC, arbitro
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - partidos
+    filas:
+    - - Andrés Merlos
+      - 164
+  notas: 'El árbitro histórico casi no está en la vista: en v_partido_equipo faltan más de 70 mil filas. Esta pregunta se
+    queda en lpf_2022_2026, donde el árbitro está completo.'
+- id: 65-arbitro-copa-argentina
+  categoria: arbitros
+  pregunta: ¿Qué árbitro dirigió más partidos de Copa Argentina en la vista de un partido por fila, contando solo los que
+    tienen árbitro? Si empatan, el nombre que va primero. Decime árbitro y partidos.
+  sql: |
+    SELECT arbitro, COUNT(*) AS partidos
+    FROM ole.v_partido
+    WHERE competencia = 'Copa Argentina'
+      AND arbitro IS NOT NULL
+      AND btrim(arbitro) <> ''
+    GROUP BY arbitro
+    ORDER BY partidos DESC, arbitro
+    LIMIT 1
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - partidos
+    filas:
+    - - Ariel Penel
+      - 45
+- id: 66-arbitro-superclasico-2026
+  categoria: arbitros
+  pregunta: ¿Quién dirigió el Boca Juniors contra River Plate del 1 de noviembre de 2026 y cómo terminó el marcador, con Boca
+    de local? Decime árbitro, goles de Boca y goles de River.
+  sql: |
+    SELECT arbitro, goles_local, goles_visitante
+    FROM ole.v_partido
+    WHERE fecha = DATE '2026-11-01'
+      AND local = 'Boca Juniors'
+      AND visitante = 'River Plate'
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - goles_local
+    - goles_visitante
+    filas:
+    - - Nicolás Ramírez
+      - 1
+      - 0
+- id: 67-herrera-partidos-lpf
+  categoria: arbitros
+  pregunta: ¿Cuántos partidos dirigió Darío Herrera en la tabla lpf_2022_2026? Un número.
+  sql: |
+    SELECT COUNT(*) AS partidos
+    FROM ole.lpf_2022_2026
+    WHERE arbitro = 'Darío Herrera'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 162
+- id: 68-ciclos-de-gallardo
+  categoria: tecnicos
+  pregunta: ¿Cuántos ciclos de Marcelo Gallardo hay cargados en ciclos_dt? Un número. El nombre tiene que coincidir exactamente.
+  sql: |
+    SELECT COUNT(*) AS ciclos
+    FROM ole.ciclos_dt
+    WHERE dt = 'Marcelo Gallardo'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - ciclos
+    filas:
+    - - 2
+- id: 69-porcentaje-boca-river
+  categoria: historial
+  pregunta: En el historial de Boca Juniors contra River Plate, del lado de Boca y según el marcador, ¿qué porcentaje de los
+    partidos ganó Boca? Un número, puede ir con un decimal.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT ROUND(
+      100.0 * COUNT(*) FILTER (WHERE v.resultado = 'G') / COUNT(*),
+      2
+    ) AS porcentaje
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: tolerancia
+  esperado:
+    columnas:
+    - porcentaje
+    filas:
+    - - 36.29
+  tolerancia: 0.15
+- id: 70-titulos-maximos
+  categoria: titulos
+  pregunta: ¿Qué clubes tienen la mayor cantidad de títulos en titulos_por_club, y cuántos son? Si empatan en el máximo, listá
+    a todos. El nombre del club, como está en la tabla, y el total.
+  sql: |
+    SELECT club, titulos_totales
+    FROM ole.titulos_por_club
+    WHERE titulos_totales = (SELECT MAX(titulos_totales) FROM ole.titulos_por_club)
+    ORDER BY club
+  comparacion: filas
+  esperado:
+    columnas:
+    - club
+    - titulos_totales
+    filas:
+    - - Club Atlético Boca Juniors
+      - 38
+    - - Club Atlético River Plate
+      - 38
+- id: 71-titulos-independiente
+  categoria: titulos
+  pregunta: ¿Cuántos títulos totales tiene Independiente en titulos_por_club? El club figura como Club Atlético Independiente.
+    Un número.
+  sql: |
+    SELECT titulos_totales
+    FROM ole.titulos_por_club
+    WHERE club = 'Club Atlético Independiente'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - titulos_totales
+    filas:
+    - - 16
+- id: 72-liga-larga-boca-racing
+  categoria: titulos
+  pregunta: '¿Cuántos títulos de liga larga tienen Boca y Racing en titulos_por_club? Boca figura como Club Atlético Boca
+    Juniors y Racing como Racing Club. Las dos filas: club y titulos de liga larga.'
+  sql: |
+    SELECT club, titulos_liga_larga
+    FROM ole.titulos_por_club
+    WHERE club IN ('Club Atlético Boca Juniors', 'Racing Club')
+    ORDER BY club
+  comparacion: filas
+  esperado:
+    columnas:
+    - club
+    - titulos_liga_larga
+    filas:
+    - - Club Atlético Boca Juniors
+      - 22
+    - - Racing Club
+      - 16
+- id: 73-promedio-goles-boca-river
+  categoria: historial
+  pregunta: En el historial de Boca Juniors contra River Plate, del lado de Boca, ¿cuántos goles por partido metió Boca, según
+    el marcador? Un número, con hasta tres decimales.
+  sql: |
+    WITH eq_a AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('Boca Juniors')
+    ),
+    eq_b AS (
+      SELECT DISTINCT club_canonico
+      FROM ole.club_alias
+      WHERE pais = 'ARG' AND alias_norm = ole.sin_tildes('River Plate')
+    )
+    SELECT ROUND(COALESCE(SUM(v.gf), 0)::numeric / COUNT(*), 3) AS promedio
+    FROM ole.v_partido_equipo AS v
+    JOIN eq_a ON eq_a.club_canonico = v.equipo
+    JOIN eq_b ON eq_b.club_canonico = v.rival
+    WHERE v.resultado IS NOT NULL
+  comparacion: tolerancia
+  esperado:
+    columnas:
+    - promedio
+    filas:
+    - - 1.306
+  tolerancia: 0.02
+- id: 74-partidos-de-primera
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos del Campeonato de Primera División hay en la vista de un partido por fila, contando también
+    los que no tienen fecha? Un número.
+  sql: |
+    SELECT COUNT(*) AS partidos
+    FROM ole.v_partido
+    WHERE competencia = 'Campeonato de Primera División'
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - partidos
+    filas:
+    - - 35528
+- id: 75-campeon-copa-liga-2022
+  categoria: por_competencia
+  pregunta: ¿Quién ganó la Copa de la Liga Profesional 2022 y quién fue el subcampeón, según el palmarés?
+  sql: |
+    SELECT campeon, subcampeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Copa de la Liga Profesional 2022'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    filas:
+    - - Club Atlético Boca Juniors
+      - Club Atlético Tigre
+- id: 76-goleador-copa-liga-2023
+  categoria: goleadores
+  pregunta: Según el palmarés, ¿quién figura como goleador de la Copa de la Liga Profesional 2023 y con cuántos goles? El
+    nombre, como está en la tabla.
+  sql: |
+    SELECT goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Copa de la Liga Profesional 2023'
+  comparacion: filas
+  esperado:
+    columnas:
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Lucas Passerini [Belgrano]
+      - 10
+- id: 77-goleador-liga-2023
+  categoria: goleadores
+  pregunta: Según el palmarés, ¿quiénes figuran como goleadores del Torneo de la Liga Profesional 2023 y con cuántos goles?
+    Dejá el texto compartido tal como está en la tabla, y el número de goles.
+  sql: |
+    SELECT goleador_del_torneo, goles_del_goleador
+    FROM ole.campeones_primera
+    WHERE torneo = 'Torneo de la Liga Profesional 2023'
+  comparacion: filas
+  esperado:
+    columnas:
+    - goleador_del_torneo
+    - goles_del_goleador
+    filas:
+    - - Michael Santos [Talleres (Córdoba)] / Pablo Vegetti [Belgrano (Córdoba)]
+      - 13
+  notas: El palmarés guarda a los dos goleadores en una sola celda, empatados en 13.
+- id: 78-top-arbitros-lpf
+  categoria: arbitros
+  pregunta: ¿Cuáles son los tres árbitros con más partidos en lpf_2022_2026? Si empatan, nombre alfabético. Árbitro y partidos.
+  sql: |
+    SELECT arbitro, COUNT(*) AS partidos
+    FROM ole.lpf_2022_2026
+    WHERE arbitro IS NOT NULL AND btrim(arbitro) <> ''
+    GROUP BY arbitro
+    ORDER BY partidos DESC, arbitro
+    LIMIT 3
+  comparacion: filas
+  esperado:
+    columnas:
+    - arbitro
+    - partidos
+    filas:
+    - - Andrés Merlos
+      - 164
+    - - Darío Herrera
+      - 162
+    - - Nazareno Arasa
+      - 154
+- id: 79-nacional-1967
+  categoria: por_temporada
+  pregunta: Según el palmarés, ¿quién ganó el Campeonato Nacional 1967 y quién fue el subcampeón?
+  sql: |
+    SELECT campeon, subcampeon
+    FROM ole.campeones_primera
+    WHERE torneo = 'Campeonato Nacional 1967'
+  comparacion: filas
+  esperado:
+    columnas:
+    - campeon
+    - subcampeon
+    filas:
+    - - Club Atlético Independiente
+      - Club Estudiantes de La Plata
+  notas: El goleador de ese torneo está en la tabla con goles en null. La pregunta no lo pide.
+- id: 80-partidos-sin-fecha
+  categoria: por_competencia
+  pregunta: ¿Cuántos partidos de la vista de un partido por fila no tienen fecha? Un número, todas las competencias.
+  sql: |
+    SELECT COUNT(*) AS sin_fecha
+    FROM ole.v_partido
+    WHERE fecha IS NULL
+  comparacion: numero_exacto
+  esperado:
+    columnas:
+    - sin_fecha
+    filas:
+    - - 2628
+  notas: 'Hueco conocido: 2628 partidos sin fecha. En v_partido_equipo son el doble de filas, porque hay una por equipo. Las
+    preguntas de «último» y de racha los dejan afuera.'

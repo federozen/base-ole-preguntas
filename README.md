@@ -132,6 +132,34 @@ pip install -r requirements.txt
 pytest
 ```
 
+## Evaluación
+
+`eval/preguntas.yaml` tiene 80 preguntas en rioplatense, el SQL de referencia y la respuesta que dio ese SQL. El runner manda cada pregunta por el mismo camino que la pantalla (el modelo escribe el SELECT, el validador lo revisa, Postgres lo corre en solo lectura) y compara la tabla con la foto. No mira el texto del resumen. Cada ítem dice cómo comparar: un número exacto, un conjunto de valores, una fecha, un número con tolerancia, o las filas enteras. El orden de las filas y el nombre de las columnas no importan.
+
+```bash
+python -m eval.correr
+python -m eval.correr --solo-referencia
+python -m eval.correr --categoria rachas
+```
+
+`--solo-referencia` no llama al modelo: vuelve a correr el SQL de referencia y avisa si la base se movió. Sin `DATABASE_URL`, o con `mock`, no hace nada y lo dice. Lo mismo si falta la clave del modelo.
+
+El scorecard imprime el total, el corte por categoría y, en cada fallo, la pregunta, la regla, lo esperado, lo que volvió y el SQL que armó el modelo.
+
+Para que corra solo en GitHub: en el repo, Settings → Secrets and variables → Actions → New repository secret. Los nombres son los de la app.
+
+| Secreto | Para qué |
+| --- | --- |
+| `DATABASE_URL` | La cadena del pooler, la misma de Streamlit. |
+| `ANTHROPIC_API_KEY` | Si `LLM_PROVIDER` es anthropic o lo dejás vacío. |
+| `OPENROUTER_API_KEY` | Si `LLM_PROVIDER` es openrouter. |
+| `LLM_PROVIDER` | Opcional. Vacío usa anthropic. |
+| `LLM_MODEL` | Opcional. Vacío usa el Sonnet de la app. |
+| `LLM_EFFORT` | Opcional. |
+| `LIMITE_FILAS` | Opcional. |
+
+El workflow (`.github/workflows/evaluacion.yml`) corre en cada pull request, en cada push a `main` y cuando lo disparás a mano. Si falta un secreto, ese paso se salta con un mensaje y no marca el check en rojo: no es un fallo del modelo. Cuando los secretos están y una pregunta no da la respuesta, el check queda rojo y el resumen del job muestra el scorecard.
+
 ## Secretos
 
 | Clave | Para qué |
