@@ -125,6 +125,9 @@ DESCRIPCIONES: dict[str, str] = {
         "Vista materializada de grafías. alias es el texto de origen, alias_norm "
         "es ole.sin_tildes(alias), club_canonico es el nombre para agrupar y pais "
         "separa homónimos (River Plate argentino y River Plate de Montevideo). "
+        "Varios club_canonico llevan la ciudad entre paréntesis: Estudiantes (La Plata), "
+        "Gimnasia y Esgrima (La Plata), Talleres (Córdoba). ole.sin_tildes no saca "
+        "esos paréntesis: «Estudiantes de La Plata» no es el mismo alias. "
         "equipo_id, origen y confianza (alta, dudosa, sin_equivalente, sin_mapeo). "
         "Hay índice único en alias_norm."
     ),

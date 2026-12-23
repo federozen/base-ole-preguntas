@@ -158,7 +158,7 @@ Para que corra solo en GitHub: en el repo, Settings → Secrets and variables �
 | `LLM_EFFORT` | Opcional. |
 | `LIMITE_FILAS` | Opcional. |
 
-El workflow (`.github/workflows/evaluacion.yml`) corre en cada pull request, en cada push a `main` y cuando lo disparás a mano. Si falta un secreto, ese paso se salta con un mensaje y no marca el check en rojo: no es un fallo del modelo. Cuando los secretos están y una pregunta no da la respuesta, el check queda rojo y el resumen del job muestra el scorecard.
+El workflow (`.github/workflows/evaluacion.yml`) corre los tests y la deriva de la base en cada pull request y en cada push a `main`. La batería contra el modelo queda para cuando lo disparás a mano, así un PR no gasta créditos. Si falta un secreto, ese paso se salta con un mensaje y no marca el check en rojo: no es un fallo del modelo. Cuando los secretos están y una pregunta no da la respuesta, el check queda rojo y el resumen del job muestra el scorecard.
 
 ## Secretos
 

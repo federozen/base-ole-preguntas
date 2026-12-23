@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from eval.comparar import deriva, puntuar
+from eval.comparar import _sin_tildes, deriva, puntuar
 from eval.correr import cargar_preguntas, main
 from ole_preguntas.validador_sql import validar_sql
 
@@ -50,6 +50,7 @@ def test_los_chequeos_conocidos_estan_en_las_primeras():
         0,
         "Copa de la Liga Profesional",
     ]
+    assert _fila("19-estudiantes-gimnasia-totales") == [[176, 65, 66, 45, 253, 209]]
 
 
 def test_numero_exacto_acepta_una_fila_con_el_numero_y_un_rotulo():
@@ -84,6 +85,81 @@ def test_fecha_acepta_dia_mes_anio():
         pregunta,
         ["cuando", "gf", "gc", "torneo"],
         [["2023-09-30", 1, 0, "Copa de la Liga Profesional"]],
+    ).ok
+
+
+def test_el_clasico_platense_resuelve_el_alias_con_parentesis():
+    pregunta = POR_ID["19-estudiantes-gimnasia-totales"]
+    sql = pregunta["sql"]
+    assert "Estudiantes (La Plata)" in pregunta["pregunta"]
+    assert "Gimnasia y Esgrima (La Plata)" in pregunta["pregunta"]
+    assert "ole.sin_tildes('Estudiantes (La Plata)')" in sql
+    assert "ole.sin_tildes('Gimnasia y Esgrima (La Plata)')" in sql
+    assert "Estudiantes de La Plata" not in sql
+    assert "Gimnasia y Esgrima La Plata'" not in sql
+    revisado = validar_sql(sql, 1000)
+    assert "club_alias" in revisado
+    assert "v_partido_equipo" in revisado
+
+
+def test_sin_tildes_no_iguala_el_parentesis_con_de_la_plata():
+    assert _sin_tildes("Estudiantes (La Plata)") == "estudiantes (la plata)"
+    assert _sin_tildes("Estudiantes de La Plata") == "estudiantes de la plata"
+    assert _sin_tildes("Estudiantes (La Plata)") != _sin_tildes("Estudiantes de La Plata")
+    assert _sin_tildes("Gimnasia y Esgrima (La Plata)") == "gimnasia y esgrima (la plata)"
+    assert _sin_tildes("Gimnasia y Esgrima La Plata") == "gimnasia y esgrima la plata"
+    assert _sin_tildes("Gimnasia y Esgrima (La Plata)") != _sin_tildes(
+        "Gimnasia y Esgrima La Plata"
+    )
+    assert _sin_tildes("Talleres (Córdoba)") != _sin_tildes("Talleres de Córdoba")
+    assert _sin_tildes("Newell's Old Boys") == "newell's old boys"
+
+
+def test_el_historial_platense_no_acepta_el_cero_del_alias_errado():
+    pregunta = POR_ID["19-estudiantes-gimnasia-totales"]
+    assert puntuar(
+        pregunta,
+        [
+            "partidos",
+            "victorias_estudiantes",
+            "empates",
+            "victorias_gimnasia",
+            "goles_estudiantes",
+            "goles_gimnasia",
+        ],
+        [[176, 65, 66, 45, 253, 209]],
+    ).ok
+    assert not puntuar(
+        pregunta,
+        [
+            "partidos",
+            "victorias_estudiantes",
+            "empates",
+            "victorias_gimnasia",
+            "goles_estudiantes",
+            "goles_gimnasia",
+        ],
+        [[0, 0, 0, 0, None, None]],
+    ).ok
+
+
+def test_el_puntaje_no_toma_de_la_plata_como_el_nombre_con_parentesis():
+    pregunta = {
+        "comparacion": "filas",
+        "esperado": {
+            "columnas": ["club_canonico", "fechas"],
+            "filas": [["Estudiantes (La Plata)", 46], ["Talleres (Córdoba)", 53]],
+        },
+    }
+    assert puntuar(
+        pregunta,
+        ["club", "fechas"],
+        [["Estudiantes (La Plata)", 46], ["Talleres (Cordoba)", 53]],
+    ).ok
+    assert not puntuar(
+        pregunta,
+        ["club", "fechas"],
+        [["Estudiantes de La Plata", 46], ["Talleres (Córdoba)", 53]],
     ).ok
 
 
