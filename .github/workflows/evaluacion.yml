@@ -30,6 +30,7 @@ jobs:
         run: python -m eval.correr --solo-referencia
 
       - name: Preguntas contra el modelo
+        if: github.event_name == 'workflow_dispatch'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}

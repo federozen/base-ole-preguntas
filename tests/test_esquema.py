@@ -7,6 +7,7 @@ from ole_preguntas.esquema import (
     texto_del_catalogo,
 )
 from ole_preguntas.prompt import (
+    EJEMPLO_CLASICO_PLATENSE,
     EJEMPLO_HISTORIAL,
     EJEMPLO_RACHA,
     EJEMPLO_ULTIMO_TRIUNFO,
@@ -77,12 +78,25 @@ def test_el_prompt_explica_las_convenciones_y_el_catalogo():
         "ole.sin_tildes",
         "Montevideo",
         "2628",
+        "Estudiantes (La Plata)",
+        "Gimnasia y Esgrima (La Plata)",
+        "Estudiantes de La Plata",
+        "Talleres (Córdoba)",
     ):
         assert frase in prompt
     assert "club_alias" in estatico
     assert "v_partido" in estatico
-    for sql in (EJEMPLO_HISTORIAL, EJEMPLO_RACHA, EJEMPLO_ULTIMO_TRIUNFO):
+    for sql in (
+        EJEMPLO_HISTORIAL,
+        EJEMPLO_RACHA,
+        EJEMPLO_ULTIMO_TRIUNFO,
+        EJEMPLO_CLASICO_PLATENSE,
+    ):
         assert sql in prompt
         revisado = validar_sql(sql, limite=1000)
         assert "v_partido_equipo" in revisado
         assert "sin_tildes" in revisado
+    assert "Estudiantes (La Plata)" in EJEMPLO_CLASICO_PLATENSE
+    assert "Gimnasia y Esgrima (La Plata)" in EJEMPLO_CLASICO_PLATENSE
+    assert "Estudiantes de La Plata" not in EJEMPLO_CLASICO_PLATENSE
+    assert "Gimnasia y Esgrima La Plata" not in EJEMPLO_CLASICO_PLATENSE

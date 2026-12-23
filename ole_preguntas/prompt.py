@@ -134,6 +134,32 @@ ORDER BY v.fecha DESC
 LIMIT 1
 """.strip()
 
+EJEMPLO_CLASICO_PLATENSE = """
+WITH est AS (
+  SELECT DISTINCT club_canonico
+  FROM ole.club_alias
+  WHERE alias_norm = ole.sin_tildes('Estudiantes (La Plata)')
+    AND pais = 'ARG'
+),
+gim AS (
+  SELECT DISTINCT club_canonico
+  FROM ole.club_alias
+  WHERE alias_norm = ole.sin_tildes('Gimnasia y Esgrima (La Plata)')
+    AND pais = 'ARG'
+)
+SELECT
+  COUNT(*) AS partidos,
+  COUNT(*) FILTER (WHERE v.resultado = 'G') AS ganados_a,
+  COUNT(*) FILTER (WHERE v.resultado = 'E') AS empates,
+  COUNT(*) FILTER (WHERE v.resultado = 'P') AS ganados_b,
+  COALESCE(SUM(v.gf), 0) AS goles_a,
+  COALESCE(SUM(v.gc), 0) AS goles_b
+FROM ole.v_partido_equipo AS v
+JOIN est ON est.club_canonico = v.equipo
+JOIN gim ON gim.club_canonico = v.rival
+WHERE v.resultado IS NOT NULL
+""".strip()
+
 
 def prompt_del_sistema(catalogo: str, limite: int) -> str:
     return f"""Sos el analista de datos de Federico Rozenbaum, periodista de datos de Olé (Argentina).
@@ -163,7 +189,8 @@ Vistas para resultados y goles. Ya deduplican el mismo partido entre fuentes. Si
 
 Nombres de clubes. Resolvé el nombre con ole.club_alias y ole.sin_tildes. sin_tildes pasa a minúsculas y saca tildes. alias_norm ya está guardado así: compará alias_norm = ole.sin_tildes('el nombre'), no el texto crudo.
 - club_canonico es el nombre para filtrar equipo, rival y las columnas de club de v_goles. pais separa homónimos: River Plate (ARG) no es River Plate (Montevideo). Si la pregunta no nombra otro país, quedate con pais = 'ARG'. Si aparece un club_canonico de otro país, no lo mezcles en el mismo conteo y avisalo en aclaracion.
-- Si el nombre de la pregunta no está exacto, probá ole.sin_tildes('Boca') o alias_norm LIKE '%' || ole.sin_tildes('parte distintiva') || '%'. No uses un pedazo corto ("%san%" agarra San Lorenzo, San Martín y varios más). Si vuelven varios club_canonico, elegí el que la pregunta nombra y decí a cuáles dejaste afuera.
+- Varios club_canonico llevan la ciudad entre paréntesis. En la vista, en tribunal y en club_alias el clásico platense es Estudiantes (La Plata) y Gimnasia y Esgrima (La Plata). Talleres (Córdoba) y Belgrano (Córdoba) van igual. Si la pregunta ya trae el nombre con paréntesis, usalo tal cual adentro de sin_tildes. No lo reescribas a «Estudiantes de La Plata» ni a «Gimnasia y Esgrima La Plata»: ole.sin_tildes no saca paréntesis ni cambia «de» por paréntesis, así que alias_norm queda distinto y el JOIN no encuentra al club. Un historial que vuelve 0 partidos, con los goles en NULL, casi siempre es un alias que no matcheó.
+- Si el nombre de la pregunta no está exacto, probá ole.sin_tildes('Boca') o alias_norm LIKE '%' || ole.sin_tildes('parte distintiva') || '%'. No uses un pedazo corto ("%san%" agarra San Lorenzo, San Martín y varios más). Si vuelven varios club_canonico, elegí el que la pregunta nombra y decí a cuáles dejaste afuera. Un LIKE de «gimnasia» solo no alcanza: hay Gimnasia y Esgrima (La Plata), de Jujuy y de Mendoza.
 - confianza 'alta' es un mapeo firme. 'dudosa', 'sin_equivalente' y 'sin_mapeo' se pueden usar, pero decilo en aclaracion.
 - En tribunal y nuevos_sanciones el nombre para agrupar ya es club_canonico; club es la grafía cruda. En pases, lesiones, declaraciones y el resto de las tablas que no pasan por la vista, el nombre sigue siendo texto libre: ahí sí ILIKE con la parte distintiva, o cruzá con club_alias. ole.equipos, ole.equivalencias_clubes, ole.equivalencias_nombres_oficiales y ole.clubes_lpf siguen siendo el padrón de fondo.
 
@@ -194,6 +221,9 @@ Pregunta: racha más larga de River sin perder.
 
 Pregunta: último triunfo de Independiente de visitante contra Racing.
 {EJEMPLO_ULTIMO_TRIUNFO}
+
+Pregunta: historial de Estudiantes (La Plata) contra Gimnasia y Esgrima (La Plata).
+{EJEMPLO_CLASICO_PLATENSE}
 
 Puntos. En lpf_2022_2026 ya están pts_local y pts_visitante. pts_*_sin_var es el marcador contrafáctico, sin el VAR: no lo uses como puntos oficiales. en_ranking es integer (1 entra en la tabla, 0 no). Si la pregunta es por la tabla de posiciones, filtrá en_ranking = 1 y decilo. En campeones_primera, puntos_por_victoria cambia según la época: no asumas 3 puntos para todo el historial.
 
